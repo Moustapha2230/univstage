@@ -11,17 +11,10 @@ use Illuminate\Support\Facades\Route;
 class RouteServiceProvider extends ServiceProvider
 {
     /**
-     * The path to your application's "home" route.
-     *
-     * Typically, users are redirected here after authentication.
-     *
-     * @var string
+     * La route vers laquelle les utilisateurs sont redirigés après connexion.
      */
     public const HOME = '/home';
 
-    /**
-     * Define your route model bindings, pattern filters, and other route configuration.
-     */
     public function boot(): void
     {
         RateLimiter::for('api', function (Request $request) {
@@ -37,4 +30,20 @@ class RouteServiceProvider extends ServiceProvider
                 ->group(base_path('routes/web.php'));
         });
     }
+
+    /**
+     * Rediriger un utilisateur selon son rôle après connexion.
+     */
+    public static function redirectByRole()
+    {
+        $user = auth()->user();
+
+        if ($user && $user->role === 'admin') {
+            return route('admin.dashboard');
+        }
+
+        return route('accueil'); // Étudiant, entreprise, enseignant
+    }
 }
+
+

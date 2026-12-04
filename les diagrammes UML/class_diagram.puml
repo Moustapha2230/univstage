@@ -1,77 +1,83 @@
 @startuml
-class Étudiant {
-  +id : int
-  +nom : string
-  +email : string
-  +motDePasse : string
-  +CV : string
+
+class Utilisateur {
+    +id: int
+    +nom: string
+    +email: string
+    +motDePasse: string
+}
+
+class Etudiant {
+    +candidatures: array
+    +rapports: array
 }
 
 class Entreprise {
-  +id : int
-  +nom : string
-  +email : string
-  +motDePasse : string
-  +secteur : string
-}
-
-class OffreStage {
-  +id : int
-  +titre : string
-  +description : string
-  +entreprise_id : int
-  +dateCreation : date
-}
-
-class Candidature {
-  +id : int
-  +étudiant_id : int
-  +offre_id : int
-  +statut : string
-  +dateCandidature : date
+    +offres: array
 }
 
 class Enseignant {
-  +id : int
-  +nom : string
-  +email : string
-  +motDePasse : string
+    +corrigerRapport(rapport: Rapport): void
+    +noterRapport(rapport: Rapport, note: float): void
 }
 
-class RapportStage {
-  +id : int
-  +étudiant_id : int
-  +fichier : string
-  +statut : string
-  +dateSoumission : date
+class Administrateur {
+    +gérerUtilisateurs(): void
+    +accéderStatistiques(): array
 }
 
-class ConventionStage {
-  +id : int
-  +étudiant_id : int
-  +entreprise_id : int
-  +fichier : string
-  +dateCreation : date
+class Offre {
+    +id: int
+    +titre: string
+    +description: string
+    +entreprise: Entreprise
+    +candidatures: array
 }
 
-class Message {
-  +id : int
-  +expediteur_id : int
-  +destinataire_id : int
-  +contenu : text
-  +dateEnvoi : date
+class Candidature {
+    +id: int
+    +étudiant: Etudiant
+    +offre: Offre
+    +statut: StatutCandidature
 }
 
-Étudiant "1" -- "0..*" Candidature
-Entreprise "1" -- "0..*" OffreStage
-OffreStage "1" -- "0..*" Candidature
-Étudiant "1" -- "0..*" RapportStage
-Enseignant "1" -- "0..*" RapportStage
-Étudiant "1" -- "0..*" Message
-Entreprise "1" -- "0..*" Message
-Enseignant "1" -- "0..*" Message
-Étudiant "1" -- "1" ConventionStage
-Entreprise "1" -- "1" ConventionStage
-Enseignant "1" -- "0..*" Étudiant : "Supervise"
+enum StatutCandidature {
+    EN_ATTENTE = "En attente"
+    ACCEPTEE = "Acceptée"
+    REFUSEE = "Refusée"
+}
+
+class Rapport {
+    +id: int
+    +étudiant: Etudiant
+    +fichier: string // Chemin du fichier PDF
+    +note: ?float
+    +commentaire: ?string
+}
+
+class Messagerie {
+    +id: int
+    +expéditeur: Utilisateur
+    +destinataire: Utilisateur
+    +contenu: string
+}
+
+Utilisateur <|-- Etudiant
+Utilisateur <|-- Entreprise
+Utilisateur <|-- Enseignant
+Utilisateur <|-- Administrateur
+
+Entreprise "1" -- "*" Offre : propose
+Offre "1" -- "*" Candidature : reçoit
+Etudiant "1" -- "*" Candidature : postule
+Candidature "1" -- "1" Offre : concerne
+Etudiant "1" -- "*" Rapport : soumet
+Enseignant "1" -- "*" Rapport : corrige
+Rapport "1" -- "1" Etudiant : appartient
+Messagerie "*" -- "1" Utilisateur : envoie
+Messagerie "*" -- "1" Utilisateur : reçoit
+
 @enduml
+
+
 
