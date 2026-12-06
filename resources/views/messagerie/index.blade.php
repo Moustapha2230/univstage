@@ -1,46 +1,64 @@
 @extends('layouts.app')
 
-@section('content')
-<div class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="fw-bold text-primary">📬 Vos Conversations</h3>
-        <a href="{{ route('messagerie.create') }}" class="btn btn-success shadow-sm">
-            <i class="bi bi-plus-circle me-1"></i> Nouveau message
-        </a>
-    </div>
+@section('title', 'Messagerie')
 
+@section('content')
+<x-page-header titre="Messagerie" sous-titre="Vos échanges avec les entreprises, étudiants et enseignants." :fil="['Messagerie' => null]">
+    <x-slot:actions>
+        <a href="{{ route('messagerie.create') }}" class="btn btn-primary"><i class="bi bi-pencil-square me-1"></i>Nouveau message</a>
+    </x-slot:actions>
+</x-page-header>
+
+<div class="container" style="max-width: 900px">
     @if ($conversations->isEmpty())
-        <div class="alert alert-info text-center">Aucune conversation pour le moment.</div>
+        <x-empty icone="chat-dots" titre="Aucune conversation" texte="Démarrez un échange avec une entreprise ou un étudiant.">
+            <a href="{{ route('messagerie.create') }}" class="btn btn-soft">Écrire un message</a>
+        </x-empty>
     @else
-        <div class="list-group shadow rounded-4">
+        <div class="input-icon mb-3">
+            <i class="bi bi-search"></i>
+            <input type="search" id="rechercheConv" class="form-control" placeholder="Rechercher une conversation…" aria-label="Rechercher une conversation">
+        </div>
+        <div class="surface overflow-hidden" id="listeConv">
             @foreach ($conversations as $id => $messages)
                 @php
-                    $dernier = $messages->last();
+                    $dernier = $messages->first();
                     $autre = $dernier->expediteur_id == auth()->id() ? $dernier->destinataire : $dernier->expediteur;
                 @endphp
-                <a href="{{ route('messagerie.conversation', $autre->id) }}"
-                   class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                    <div>
-                        <h6 class="mb-0 fw-semibold">{{ $autre->name }}</h6>
-                        <small class="text-muted">{{ $autre->email }}</small>
-                    </div>
-                    <small class="text-muted">{{ $dernier->created_at->diffForHumans() }}</small>
-                </a>
+                @if ($autre)
+                    @php $nl = $nonLus[$autre->id] ?? 0; @endphp
+                    <a href="{{ route('messagerie.conversation', $autre->id) }}" class="conv-item {{ $nl ? 'unread' : '' }}">
+                        <x-avatar :user="$autre" />
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="d-flex justify-content-between gap-2">
+                                <span class="fw-semibold text-truncate">{{ $autre->nom_affiche }}</span>
+                                <span class="small text-muted text-nowrap">{{ $dernier->created_at->diffForHumans() }}</span>
+                            </div>
+                            <div class="small text-muted text-truncate">
+                                @if ($dernier->expediteur_id == auth()->id())<span class="text-body">Vous :</span>@endif
+                                {{ $dernier->contenu }}
+                            </div>
+                        </div>
+                        @if ($nl)<span class="badge-dot" title="{{ $nl }} non lu(s)">{{ $nl }}</span>@endif
+                    </a>
+                @endif
             @endforeach
         </div>
+        <p class="text-center text-muted small mt-3 d-none" id="aucuneConv">Aucune conversation ne correspond.</p>
     @endif
 </div>
+@push('scripts')
+<script>
+    document.getElementById('rechercheConv')?.addEventListener('input', function () {
+        const q = this.value.toLowerCase();
+        let visibles = 0;
+        document.querySelectorAll('#listeConv .conv-item').forEach((el) => {
+            const ok = el.textContent.toLowerCase().includes(q);
+            el.classList.toggle('d-none', !ok);
+            visibles += ok;
+        });
+        document.getElementById('aucuneConv').classList.toggle('d-none', visibles > 0);
+    });
+</script>
+@endpush
 @endsection
-
-
-
-
-
-
-
-
-
-
-
-
-

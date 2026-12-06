@@ -1,67 +1,33 @@
 @extends('admin.layout')
 
-@section('content')
-<div class="container py-4">
-    <h2 class="mb-4 fw-bold">Taux de candidatures par offre</h2>
+@section('titre', 'Candidatures par offre')
 
-    <div class="card shadow">
-        <div class="card-body text-center">
-            <div class="d-flex justify-content-center">
-                <canvas id="candidatureChart" style="max-width: 400px; max-height: 400px;"></canvas>
-            </div>
+@section('content')
+@php
+    $tri = $offres->sortByDesc('candidatures_count')->values();
+    $max = max(1, $tri->max('candidatures_count') ?? 1);
+@endphp
+<div class="mb-4">
+    <a href="{{ route('admin.stats.globales') }}" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Statistiques</a>
+    <h1 class="h3 mt-2 mb-1">Candidatures par offre</h1>
+    <p class="text-muted mb-0">Nombre de candidatures reçues par chaque offre, de la plus demandée à la moins demandée.</p>
+</div>
+
+@if ($tri->isEmpty())
+    <x-empty icone="bar-chart" titre="Aucune donnée" texte="Aucune offre n'a encore été publiée." />
+@else
+    <div class="surface p-4">
+        <div class="d-grid gap-2">
+            @foreach ($tri as $offre)
+                <div class="d-flex align-items-center gap-3" title="{{ $offre->titre }} : {{ $offre->candidatures_count }} candidature(s)">
+                    <a href="{{ route('offres.show', $offre->id) }}" class="small text-body text-decoration-none text-truncate" style="width: 38%; min-width: 140px">{{ $offre->titre }}</a>
+                    <div class="flex-grow-1" style="height: 20px">
+                        <div class="h-100" style="width: {{ max(1, $offre->candidatures_count / $max * 100) }}%; background: var(--us-primary); border-radius: 0 4px 4px 0; opacity: {{ $offre->candidatures_count ? 1 : .25 }}"></div>
+                    </div>
+                    <span class="small fw-semibold text-end" style="width: 28px">{{ $offre->candidatures_count }}</span>
+                </div>
+            @endforeach
         </div>
     </div>
-</div>
+@endif
 @endsection
-
-@section('scripts')
-<!-- Chart.js CDN -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-    const ctx = document.getElementById('candidatureChart').getContext('2d');
-    const candidatureChart = new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-            labels: {!! json_encode($labels) !!},
-            datasets: [{
-                label: 'Candidatures par offre',
-                data: {!! json_encode($data) !!},
-                backgroundColor: [
-                    '#007bff',
-                    '#ffc107',
-                    '#28a745',
-                    '#dc3545',
-                    '#17a2b8',
-                    '#6610f2',
-                    '#6c757d',
-                    '#fd7e14'
-                ],
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'bottom'
-                },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            let label = context.label || '';
-                            let value = context.parsed;
-                            return `${label} : ${value} candidature(s)`;
-                        }
-                    }
-                }
-            }
-        }
-    });
-</script>
-@endsection
-
-
-
-
-
-

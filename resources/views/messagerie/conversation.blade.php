@@ -1,48 +1,43 @@
 @extends('layouts.app')
 
+@section('title', 'Conversation avec ' . $destinataire->nom_affiche)
+
 @section('content')
-<div class="container py-4">
-    <div class="card shadow rounded-4">
-        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">💬 Conversation avec {{ $destinataire->name }}</h5>
+<div class="container py-4" style="max-width: 900px">
+    <div class="surface overflow-hidden chat-wrap">
+        <div class="d-flex align-items-center gap-3 p-3 border-bottom">
+            <a href="{{ route('messagerie.index') }}" class="btn btn-ghost btn-icon border-0" aria-label="Retour"><i class="bi bi-arrow-left"></i></a>
+            <x-avatar :user="$destinataire" />
+            <div class="min-w-0 flex-grow-1">
+                <div class="fw-bold text-truncate">{{ $destinataire->nom_affiche }}</div>
+                <div class="small text-muted text-capitalize">{{ $destinataire->role }}</div>
+            </div>
+            @if ($destinataire->role === 'entreprise')
+                <a href="{{ route('entreprises.show', $destinataire->id) }}" class="btn btn-ghost btn-sm d-none d-sm-inline-flex">Voir le profil</a>
+            @endif
         </div>
 
-        <div class="card-body p-4" style="height: 450px; overflow-y: auto; background: #f8f9fa;">
-            @forelse($messages as $message)
-                <div class="mb-3">
-                    <div class="fw-semibold {{ $message->expediteur_id == auth()->id() ? 'text-end' : 'text-start' }}">
-                        <span class="badge bg-{{ $message->expediteur_id == auth()->id() ? 'info' : 'secondary' }}">
-                            {{ $message->expediteur_id == auth()->id() ? 'Vous' : $destinataire->name }}
-                        </span>
-                    </div>
-                    <div class="px-3 py-2 rounded-3 mt-1 {{ $message->expediteur_id == auth()->id() ? 'bg-light text-end ms-auto' : 'bg-white text-start me-auto' }}" style="max-width: 75%;">
-                        {{ $message->contenu }}
-                        <div class="text-muted small mt-1">
-                            {{ $message->created_at->format('d/m/Y H:i') }}
-                        </div>
-                    </div>
-                </div>
+        <div class="chat-body" id="chatBody">
+            @forelse ($messages as $message)
+                @php $moi = $message->expediteur_id == auth()->id(); @endphp
+                <div class="bubble {{ $moi ? 'me' : 'them' }}">{{ $message->contenu }}</div>
+                <div class="bubble-time {{ $moi ? 'text-end' : '' }}">{{ $message->created_at->translatedFormat('d M, H:i') }}</div>
             @empty
-                <p class="text-muted text-center">Aucun message pour le moment.</p>
+                <div class="h-100 d-flex flex-column align-items-center justify-content-center text-center text-muted">
+                    <i class="bi bi-chat-heart fs-1 mb-2"></i>
+                    Envoyez le premier message à {{ $destinataire->nom_affiche }}.
+                </div>
             @endforelse
         </div>
 
-        <div class="card-footer bg-white">
-            <form action="{{ route('messagerie.messages.envoyer', $destinataire->id) }}" method="POST">
-                @csrf
-                <div class="d-flex">
-                    <input type="text" name="contenu" class="form-control" placeholder="Écrire un message..." required>
-                    <button type="submit" class="btn btn-primary ms-2">
-                        <i class="bi bi-send"></i> Envoyer
-                    </button>
-                </div>
-            </form>
-        </div>
-
+        <form action="{{ route('messagerie.messages.envoyer', $destinataire->id) }}" method="POST" class="p-3 border-top d-flex gap-2">
+            @csrf
+            <input type="text" name="contenu" class="form-control" placeholder="Écrire un message…" maxlength="1000" autocomplete="off" required autofocus>
+            <button type="submit" class="btn btn-primary px-3" aria-label="Envoyer"><i class="bi bi-send-fill"></i></button>
+        </form>
+    </div>
 </div>
+@push('scripts')
+<script>const c = document.getElementById('chatBody'); c.scrollTop = c.scrollHeight;</script>
+@endpush
 @endsection
-
-
-
-
-

@@ -6,11 +6,13 @@ use App\Http\Controllers\OffreController;
 use App\Http\Controllers\CandidatureController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\UserController;
 use App\Http\Controllers\EtudiantController;
 use App\Http\Controllers\EntrepriseController;
 use App\Http\Controllers\EnseignantController;
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EntreprisePubliqueController;
+use App\Http\Controllers\FavoriController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\FichierController;
 use App\Http\Controllers\Auth\InscriptionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,11 +34,16 @@ Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name
 Route::middleware(['auth', 'isAdmin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('dashboard', [AdminController::class, 'index'])->name('dashboard');
 
-    Route::resource('users', UserController::class);
-
     Route::get('/utilisateurs', [AdminController::class, 'listeUtilisateurs'])->name('utilisateurs');
     Route::delete('/utilisateur/{id}', [AdminController::class, 'supprimerUtilisateur'])->name('utilisateur.supprimer');
+    Route::get('/utilisateur/{id}', [AdminController::class, 'voirUtilisateur'])->whereNumber('id')->name('utilisateur.voir');
+    Route::get('/export/utilisateurs', [AdminController::class, 'exportUtilisateurs'])->name('export.utilisateurs');
+
     Route::get('/offres', [AdminController::class, 'listeOffres'])->name('offres');
+    Route::get('/offres/{id}/edit', [AdminController::class, 'editOffre'])->name('offres.edit');
+    Route::put('/offres/{id}', [AdminController::class, 'updateOffre'])->name('offres.update');
+    Route::delete('/offres/{id}', [AdminController::class, 'supprimerOffre'])->name('offres.supprimer');
+    Route::get('/export/offres', [AdminController::class, 'exportOffres'])->name('export.offres');
 
     Route::get('/utilisateur/create', [AdminController::class, 'create'])->name('utilisateur.create');
     Route::post('/utilisateur/store', [AdminController::class, 'store'])->name('utilisateur.store');
@@ -86,6 +93,7 @@ Route::middleware(['auth', 'role:etudiant'])->prefix('etudiant')->name('etudiant
 
     // Cette route permet d'afficher les candidatures de l'étudiant
     Route::get('/mes-candidatures', [CandidatureController::class, 'mesCandidatures'])->name('candidatures');
+    Route::delete('/candidatures/{id}', [EtudiantController::class, 'supprimerCandidature'])->name('candidature.retirer');
 
     // Pour soumettre un rapport PDF
     Route::get('/rapport', [EtudiantController::class, 'formRapport'])->name('rapport');
@@ -99,6 +107,10 @@ Route::middleware(['auth', 'role:etudiant'])->prefix('etudiant')->name('etudiant
     Route::put('/profil/update', [EtudiantController::class, 'updateProfil'])->name('profil.update');
     Route::put('/motdepasse/update', [EtudiantController::class, 'updateMotDePasse'])->name('motdepasse.update');
 Route::get('/profil', [EtudiantController::class, 'monProfil'])->name('profil');
+
+    // Favoris
+    Route::get('/favoris', [FavoriController::class, 'index'])->name('favoris');
+    Route::post('/favoris/{offre}', [FavoriController::class, 'basculer'])->name('favoris.basculer');
 
 });
 
@@ -136,23 +148,39 @@ Route::middleware(['auth', 'role:entreprise'])->prefix('entreprise')->name('entr
 
 
 
-// Espace Enseignant
-Route::prefix('enseignant')->middleware('auth')->group(function () {
-    Route::get('rapports', [EnseignantController::class, 'index'])->name('enseignant.rapports.index');
-    Route::get('rapports/{id}/telecharger', [EnseignantController::class, 'telecharger'])->name('enseignant.rapports.telecharger');
-    Route::post('rapports/{id}/noter', [EnseignantController::class, 'noter'])->name('enseignant.rapports.noter');
+// Espace Enseignant (réservé aux enseignants)
+Route::middleware(['auth', 'role:enseignant'])->prefix('enseignant')->name('enseignant.')->group(function () {
+    Route::get('rapports', [EnseignantController::class, 'index'])->name('rapports.index');
+    Route::get('rapports/{id}/telecharger', [EnseignantController::class, 'telecharger'])->name('rapports.telecharger');
+    Route::post('rapports/{id}/noter', [EnseignantController::class, 'noter'])->name('rapports.noter');
 
-    Route::middleware(['auth', 'role:enseignant'])->prefix('enseignant')->name('enseignant.')->group(function () {
-        Route::get('profil', [EnseignantController::class, 'profil'])->name('profil');
-        Route::get('profil/edit', [EnseignantController::class, 'editProfil'])->name('profil.edit');
-        Route::put('profil', [EnseignantController::class, 'updateProfil'])->name('profil.update');
-    });
+    Route::get('profil', [EnseignantController::class, 'profil'])->name('profil');
+    Route::get('profil/edit', [EnseignantController::class, 'editProfil'])->name('profil.edit');
+    Route::put('profil', [EnseignantController::class, 'updateProfil'])->name('profil.update');
+});
+
+// Fichiers privés (CV, rapports) : accès contrôlé
+Route::middleware(['auth'])->prefix('fichiers')->name('fichiers.')->group(function () {
+    Route::get('candidature/{id}/cv', [FichierController::class, 'cvCandidature'])->name('cv_candidature');
+    Route::get('etudiant/{id}/cv', [FichierController::class, 'cvProfil'])->name('cv_profil');
+    Route::get('rapport/{id}', [FichierController::class, 'rapport'])->name('rapport');
 });
 
 
 // Offres visibles publiquement
 Route::get('/offres', [OffreController::class, 'index'])->name('offres.index');
 Route::get('/offres/{id}', [OffreController::class, 'show'])->name('offres.show');
+
+// Pages publiques des entreprises
+Route::get('/entreprises', [EntreprisePubliqueController::class, 'index'])->name('entreprises.index');
+Route::get('/entreprises/{id}', [EntreprisePubliqueController::class, 'show'])->name('entreprises.show');
+
+// 🔔 Notifications (utilisateur connecté)
+Route::middleware(['auth'])->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::get('/{id}', [NotificationController::class, 'ouvrir'])->name('ouvrir');
+    Route::post('/tout-lire', [NotificationController::class, 'toutLire'])->name('tout_lire');
+});
 
 // 💬 Messagerie (utilisateur connecté)
 Route::middleware(['auth'])->prefix('messagerie')->name('messagerie.')->group(function () {
@@ -165,15 +193,3 @@ Route::middleware(['auth'])->prefix('messagerie')->name('messagerie.')->group(fu
 
 
 });
-
-
-
-
-
-
-
-
-
-
-
-

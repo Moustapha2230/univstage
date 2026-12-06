@@ -1,49 +1,40 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <title>Connexion Administrateur</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body {
-            background-color: #f3f4f6;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-
-        .login-box {
-            background-color: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-            width: 100%;
-            max-width: 400px;
-        }
-    </style>
+    @include('partials.head')
 </head>
 <body>
-    <div class="login-box">
-        <h3 class="text-center mb-4">Connexion Administrateur</h3>
-
-        @if(session('error'))
-            <div class="alert alert-danger">{{ session('error') }}</div>
-        @endif
-
-        <form method="POST" action="{{ route('admin.authenticate') }}">
-            @csrf
-            <div class="mb-3">
-                <label for="email" class="form-label">Adresse Email</label>
-                <input type="email" class="form-control" name="email" id="email" required autofocus>
-            </div>
-            <div class="mb-3">
-                <label for="password" class="form-label">Mot de passe</label>
-                <input type="password" class="form-control" name="password" id="password" required>
-            </div>
-            <button type="submit" class="btn btn-primary w-100">Se connecter</button>
-        </form>
+<div class="hero d-flex align-items-center" style="min-height: 100vh">
+    <div class="container" style="max-width: 440px">
+        <div class="text-center mb-4">
+            <span class="us-logo mx-auto mb-3" style="width:56px;height:56px;font-size:1.5rem"><i class="bi bi-shield-lock-fill"></i></span>
+            <h2 class="mb-1">Administration</h2>
+            <p class="text-muted">Accès réservé aux administrateurs UnivStage.</p>
+        </div>
+        <div class="surface p-4 p-md-5">
+            @if (session('error'))
+                <div class="status bg-soft-danger w-100 mb-3 py-2"><span>{{ session('error') }}</span></div>
+            @endif
+            <form method="POST" action="{{ route('admin.authenticate') }}" data-loading>
+                @csrf
+                <div class="mb-3">
+                    <label for="email" class="form-label">Adresse email</label>
+                    <div class="input-icon"><i class="bi bi-envelope"></i>
+                        <input type="email" class="form-control form-control-lg" name="email" id="email" value="{{ old('email') }}" required autofocus>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label">Mot de passe</label>
+                    <div class="input-icon"><i class="bi bi-lock"></i>
+                        <input type="password" class="form-control form-control-lg" name="password" id="password" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100">Se connecter</button>
+            </form>
+        </div>
+        <div class="text-center mt-3"><a href="{{ route('accueil') }}" class="small"><i class="bi bi-arrow-left me-1"></i>Retour au site</a></div>
     </div>
+</div>
+<script src="{{ asset('js/univstage.js') }}?v=2"></script>
 </body>
 </html>
-

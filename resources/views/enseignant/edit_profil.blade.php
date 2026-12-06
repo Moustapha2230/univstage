@@ -1,32 +1,37 @@
 @extends('layouts.app')
 
+@section('title', 'Modifier le profil')
+
 @section('content')
-<div class="container mt-5">
-    <div class="card shadow p-4 bg-white">
-        <h3 class="mb-4 text-success">Modifier le profil</h3>
-        <form action="{{ route('enseignant.profil.update') }}" method="POST">
-            @csrf
-            @method('PUT')
+<x-page-header titre="Modifier le profil" :fil="['Mon profil' => route('enseignant.profil'), 'Modifier' => null]" />
 
-            <div class="mb-3">
-                <label>Nom</label>
-                <input type="text" name="nom" class="form-control" value="{{ $enseignant->nom }}">
+<div class="container" style="max-width: 820px">
+    <form action="{{ route('enseignant.profil.update') }}" method="POST" class="surface p-4 p-md-5" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
+        <div class="row g-3">
+            @include('partials.photo-picker', ['utilisateur' => $enseignant])
+            <div class="col-md-6">
+                <label class="form-label" for="prenom">Prénom</label>
+                <input type="text" id="prenom" name="prenom" class="form-control" value="{{ old('prenom', $enseignant->prenom) }}" required>
             </div>
-            <div class="mb-3">
-                <label>Prénom</label>
-                <input type="text" name="prenom" class="form-control" value="{{ $enseignant->prenom }}">
+            <div class="col-md-6">
+                <label class="form-label" for="nom">Nom</label>
+                <input type="text" id="nom" name="nom" class="form-control" value="{{ old('nom', $enseignant->nom) }}" required>
             </div>
-            <div class="mb-3">
-                <label>Email</label>
-                <input type="email" name="email" class="form-control" value="{{ $enseignant->email }}">
+            <div class="col-md-6">
+                <label class="form-label" for="email">Email</label>
+                <input type="email" id="email" name="email" class="form-control" value="{{ old('email', $enseignant->email) }}" required>
             </div>
-            <div class="mb-3">
-                <label>Spécialité</label>
-                <input type="text" name="specialite" class="form-control" value="{{ $enseignant->specialite }}">
+            <div class="col-md-6">
+                <label class="form-label" for="specialite">Spécialité</label>
+                <input type="text" id="specialite" name="specialite" class="form-control" value="{{ old('specialite', $enseignant->specialite) }}">
             </div>
-
-            <button type="submit" class="btn btn-success">Enregistrer</button>
-        </form>
-    </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-4 border-top">
+            <a href="{{ route('enseignant.profil') }}" class="btn btn-ghost">Annuler</a>
+            <button type="submit" class="btn btn-primary px-4">Enregistrer</button>
+        </div>
+    </form>
 </div>
 @endsection

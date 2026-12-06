@@ -11,24 +11,29 @@
 
 | Rôle | Ce qu'il peut faire |
 |---|---|
-| **Étudiant** | Créer son compte, consulter les offres, postuler avec son CV, suivre ses candidatures, déposer son rapport de stage |
-| **Entreprise** | Publier et gérer ses offres, traiter les candidatures reçues |
+| **Étudiant** | Créer son compte, rechercher et filtrer les offres (mot-clé, spécialité, ville, durée), mettre des offres en favoris, enregistrer son CV dans son profil et postuler en un clic, suivre ou retirer ses candidatures, déposer son rapport de stage |
+| **Entreprise** | Publier et gérer ses offres, traiter les candidatures reçues (accepter, refuser, entretien), disposer d'une page publique |
 | **Enseignant** | Télécharger les rapports de ses étudiants, les noter et les commenter |
-| **Administrateur** | Gérer les utilisateurs et les offres, consulter les statistiques (taux de candidature par offre, indicateurs globaux) |
+| **Administrateur** | Gérer les utilisateurs (filtres par rôle, recherche, fiche détaillée) et les offres (modification, suppression), exporter en CSV, consulter les statistiques |
 
-Tous les rôles disposent d'une **messagerie interne** et d'un espace profil.
+Tous les rôles disposent d'une photo de profil (logo pour les entreprises), d'une **messagerie interne** avec messages non lus, de **notifications** (nouvelle candidature, réponse d'une entreprise, nouveau message, rapport noté) et d'un espace profil. L'interface est responsive et propose un mode sombre.
+
+## Sécurité
+
+- Chaque espace est réservé à son rôle (middleware `role`), un enseignant ne voit et ne note que les rapports qui lui sont adressés, une entreprise ne traite que les candidatures de ses offres.
+- Les CV et rapports sont stockés **hors du dossier public** (`storage/app/prive`) et servis par `FichierController` uniquement à l'étudiant concerné, à l'entreprise destinataire, à l'enseignant encadrant ou à l'administrateur.
 
 ## Stack technique
 
 - **Back-end :** Laravel 10, PHP 8.1+, architecture MVC, Eloquent ORM
 - **Authentification :** Laravel UI, middleware de rôles (`isAdmin`…)
-- **Front-end :** Blade, Bootstrap, tableau de bord AdminLTE 3
+- **Front-end :** Blade et composants Blade, Bootstrap 5.3, Bootstrap Icons, design system maison (`public/css/univstage.css`), mode clair / sombre
 - **Base de données :** MySQL, migrations Laravel
 - **Conception :** diagrammes UML (cas d'utilisation, classes, séquence) dans [`les diagrammes UML/`](les%20diagrammes%20UML)
 
 ## Modèle de données
 
-`Utilisateur` (étudiant, entreprise, enseignant, admin) · `Offre` · `Candidature` · `Rapport` · `Message`
+`Utilisateur` (étudiant, entreprise, enseignant, admin) · `Offre` · `Candidature` · `Rapport` · `Message` · favoris · notifications
 
 ## Installation
 
@@ -46,6 +51,14 @@ php artisan serve
 ```
 
 L'application est ensuite disponible sur http://localhost:8000.
+
+### Données de démonstration (facultatif)
+
+```bash
+php artisan db:seed --class=DemoSeeder
+```
+
+Ajoute 8 entreprises fictives, une vingtaine d'offres, des étudiants, des candidatures et des messages. Mot de passe de tous les comptes : `password` (par exemple `etudiant@demo.test`, `rh1@demo-entreprise.test`, `enseignant@demo.test`).
 
 ## Auteur
 

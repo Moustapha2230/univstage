@@ -1,28 +1,20 @@
 @extends('layouts.app')
 
+@section('title', 'Vérifiez votre email')
+
 @section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">{{ __('Verify Your Email Address') }}</div>
-
-                <div class="card-body">
-                    @if (session('resent'))
-                        <div class="alert alert-success" role="alert">
-                            {{ __('A fresh verification link has been sent to your email address.') }}
-                        </div>
-                    @endif
-
-                    {{ __('Before proceeding, please check your email for a verification link.') }}
-                    {{ __('If you did not receive the email') }},
-                    <form class="d-inline" method="POST" action="{{ route('verification.resend') }}">
-                        @csrf
-                        <button type="submit" class="btn btn-link p-0 m-0 align-baseline">{{ __('click here to request another') }}</button>.
-                    </form>
-                </div>
-            </div>
-        </div>
+<div class="container py-5" style="max-width: 560px">
+    <div class="surface p-4 p-md-5 text-center">
+        <span class="icon-box bg-soft-primary mb-3"><i class="bi bi-envelope-check"></i></span>
+        <h3>Vérifiez votre adresse email</h3>
+        @if (session('resent'))
+            <div class="status bg-soft-success my-3">Un nouveau lien vient de vous être envoyé.</div>
+        @endif
+        <p class="text-muted">Avant de continuer, cliquez sur le lien de vérification reçu par email.</p>
+        <form method="POST" action="{{ route('verification.resend') }}">
+            @csrf
+            <button type="submit" class="btn btn-soft">Renvoyer le lien</button>
+        </form>
     </div>
 </div>
 @endsection

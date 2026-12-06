@@ -6,24 +6,29 @@ use Illuminate\Http\Request;
 use App\Models\Offre;
 use App\Models\Candidature;
 use Illuminate\Support\Facades\Auth;
+use App\Notifications\Alerte;
 
 class EntrepriseController extends Controller
 {
     // Afficher toutes les offres de l'entreprise connectée
     public function index()
     {
-        $offres = Offre::where('entreprise_id', Auth::id())->latest()->get();
-        return view('entreprise.offres.index', compact('offres'));
+        $offres = Offre::where('entreprise_id', Auth::id())->withCount('candidatures')->latest()->get();
+        $ids = $offres->pluck('id');
+        $stats = [
+            'offres' => $offres->count(),
+            'candidatures' => $offres->sum('candidatures_count'),
+            'en_attente' => Candidature::whereIn('offre_id', $ids)->where('statut', 'en attente')->count(),
+            'acceptees' => Candidature::whereIn('offre_id', $ids)->where('statut', 'valider')->count(),
+        ];
+
+        return view('entreprise.offres.index', compact('offres', 'stats'));
     }
 
     // Afficher le formulaire de création d'une offre
     public function create()
     {
-        $specialites = [
-            'Informatique', 'Communication', 'Marketing', 'Finance',
-            'Ressources Humaines', 'Logistique', 'Design', 'Droit',
-            'Génie Civil', 'Électronique', 'IA & Data Science'
-        ];
+        $specialites = Offre::SPECIALITES;
 
         return view('entreprise.offres.create', compact('specialites'));
     }
@@ -103,22 +108,37 @@ class EntrepriseController extends Controller
     }
 
     // Voir toutes les candidatures reçues pour toutes les offres de l'entreprise
-    public function candidatures()
+    public function candidatures(Request $request)
     {
         $entrepriseId = auth()->id();
+        $base = Candidature::whereHas('offre', fn ($q) => $q->where('entreprise_id', $entrepriseId));
 
-        $candidatures = Candidature::with(['etudiant', 'offre'])
-            ->whereHas('offre', function ($query) use ($entrepriseId) {
-                $query->where('entreprise_id', $entrepriseId);
-            })->get();
+        $compteurs = (clone $base)->selectRaw('statut, count(*) as total')->groupBy('statut')->pluck('total', 'statut');
 
-        return view('entreprise.offres.candidatures_globales', compact('candidatures'));
+        $candidatures = (clone $base)->with(['etudiant', 'offre'])
+            ->when($request->filled('statut'), fn ($q) => $q->where('statut', $request->statut))
+            ->latest()
+            ->get();
+
+        return view('entreprise.offres.candidatures_globales', compact('candidatures', 'compteurs'));
+    }
+
+    public function candidaturesRecues($offreId)
+    {
+        $offre = Offre::where('id', $offreId)->where('entreprise_id', Auth::id())->firstOrFail();
+        $candidatures = Candidature::with(['etudiant', 'offre'])->where('offre_id', $offre->id)->latest()->get();
+
+        return view('entreprise.offres.candidatures', compact('offre', 'candidatures'));
     }
 
     // Action sur une candidature
 public function actionCandidature(Request $request, $id)
 {
-    $candidature = Candidature::findOrFail($id);
+    $candidature = Candidature::with('offre')->findOrFail($id);
+
+    if ($candidature->offre?->entreprise_id !== auth()->id()) {
+        abort(403);
+    }
 
     $request->validate([
         'action' => 'required|in:valider,refuser,entretien'
@@ -136,6 +156,21 @@ public function actionCandidature(Request $request, $id)
         }
     }
 
+    $notifications = [
+        'valider' => ['Candidature acceptée 🎉', 'check-circle', 'success'],
+        'refuser' => ['Candidature refusée', 'x-circle', 'danger'],
+        'entretien' => ['Entretien demandé', 'calendar-event', 'warning'],
+    ];
+    [$titre, $icone, $couleur] = $notifications[$request->action];
+
+    $candidature->etudiant?->notify(new Alerte(
+        $titre,
+        auth()->user()->nom_affiche . ' a mis à jour votre candidature pour « ' . $candidature->offre->titre . ' ».',
+        route('etudiant.candidatures'),
+        $icone,
+        $couleur
+    ));
+
     return back()->with('success', 'Statut mis à jour avec succès.');
 }
 
@@ -144,7 +179,9 @@ public function actionCandidature(Request $request, $id)
     public function profil()
     {
         $entreprise = auth()->user();
-        return view('entreprise.profile', compact('entreprise'));
+        $offres = $entreprise->offres()->withCount('candidatures')->latest()->get();
+
+        return view('entreprise.profile', compact('entreprise', 'offres'));
     }
 
     // Formulaire d'édition du profil
@@ -160,13 +197,15 @@ public function actionCandidature(Request $request, $id)
         $request->validate([
             'nom' => 'required|string',
             'prenom' => 'required|string',
-            'email' => 'required|email',
-            'domaine' => 'nullable|string',
+            'email' => 'required|email|unique:utilisateurs,email,' . auth()->id(),
+            'domaine_travail' => 'nullable|string',
             'adresse' => 'nullable|string',
+            'photo' => self::REGLE_PHOTO,
         ]);
 
         $entreprise = auth()->user();
-        $entreprise->update($request->only('nom', 'prenom', 'email', 'domaine', 'adresse'));
+        $entreprise->update($request->only('nom', 'prenom', 'email', 'domaine_travail', 'adresse'));
+        $this->enregistrerPhoto($request, $entreprise);
 
         return redirect()->route('entreprise.profil')->with('success', 'Profil mis à jour avec succès.');
     }

@@ -1,49 +1,22 @@
 @extends('layouts.app')
 
+@section('title', 'Confirmer le mot de passe')
+
 @section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">{{ __('Confirm Password') }}</div>
-
-                <div class="card-body">
-                    {{ __('Please confirm your password before continuing.') }}
-
-                    <form method="POST" action="{{ route('password.confirm') }}">
-                        @csrf
-
-                        <div class="row mb-3">
-                            <label for="password" class="col-md-4 col-form-label text-md-end">{{ __('Password') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="current-password">
-
-                                @error('password')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="row mb-0">
-                            <div class="col-md-8 offset-md-4">
-                                <button type="submit" class="btn btn-primary">
-                                    {{ __('Confirm Password') }}
-                                </button>
-
-                                @if (Route::has('password.request'))
-                                    <a class="btn btn-link" href="{{ route('password.request') }}">
-                                        {{ __('Forgot Your Password?') }}
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
+<div class="container py-5" style="max-width: 520px">
+    <div class="surface p-4 p-md-5">
+        <span class="icon-box bg-soft-warning mb-3"><i class="bi bi-shield-check"></i></span>
+        <h3 class="mb-1">Confirmez votre mot de passe</h3>
+        <p class="text-muted mb-4">Par sécurité, merci de saisir à nouveau votre mot de passe.</p>
+        <form method="POST" action="{{ route('password.confirm') }}">
+            @csrf
+            <input id="password" type="password" class="form-control form-control-lg @error('password') is-invalid @enderror" name="password" required autocomplete="current-password">
+            @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">Confirmer</button>
+        </form>
+        @if (Route::has('password.request'))
+            <div class="text-center mt-3"><a class="small" href="{{ route('password.request') }}">Mot de passe oublié ?</a></div>
+        @endif
     </div>
 </div>
 @endsection

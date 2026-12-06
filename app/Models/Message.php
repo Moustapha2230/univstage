@@ -6,7 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Message extends Model
 {
-    protected $fillable = ['expediteur_id', 'destinataire_id', 'contenu'];
+    protected $fillable = ['expediteur_id', 'destinataire_id', 'contenu', 'lu_at'];
+
+    protected $casts = ['lu_at' => 'datetime'];
 
     public function expediteur()
     {

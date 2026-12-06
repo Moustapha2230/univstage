@@ -1,64 +1,23 @@
 @extends('layouts.app')
 
+@section('title', 'Candidatures — ' . $offre->titre)
+
 @section('content')
-<div class="container mt-5">
-    <h2 class="text-center mb-4">Candidatures reçues pour : {{ $offre->titre }}</h2>
+<x-page-header :titre="$offre->titre" :sous-titre="$candidatures->count() . ' candidature(s) reçue(s) pour cette offre'" :fil="['Espace entreprise' => route('entreprise.offres.index'), 'Candidatures' => route('entreprise.candidatures'), $offre->titre => null]">
+    <x-slot:actions>
+        <a href="{{ route('entreprise.offres.edit', $offre->id) }}" class="btn btn-ghost"><i class="bi bi-pencil me-1"></i>Modifier l'offre</a>
+    </x-slot:actions>
+</x-page-header>
 
+<div class="container">
     @if ($candidatures->isEmpty())
-        <div class="alert alert-info">Aucune candidature reçue pour cette offre.</div>
+        <x-empty icone="people" titre="Aucune candidature pour le moment" texte="Les candidatures apparaîtront ici dès qu'un étudiant postulera." />
     @else
-        <div class="row">
+        <div class="row g-4">
             @foreach ($candidatures as $candidature)
-                <div class="col-md-6 mb-4">
-                    <div class="card shadow-sm">
-                        <div class="card-body">
-                            <h5 class="card-title">
-                                {{ $candidature->etudiant->nom }} {{ $candidature->etudiant->prenom }}
-                            </h5>
-                            <p><strong>Offre :</strong> {{ $candidature->offre->titre }}</p>
-
-                            <p><strong>CV :</strong>
-                                <a href="{{ asset('storage/cv/' . $candidature->cv) }}" target="_blank">
-                                    Voir le CV
-                                </a>
-                            </p>
-
-                            <p><strong>Lettre de motivation :</strong></p>
-                            <p>{{ $candidature->lettre_motivation }}</p>
-
-                            <form method="POST" action="{{ route('entreprise.candidature.action', $candidature->id) }}">
-                                @csrf
-                                <div class="input-group mb-3">
-                                    <select name="action" class="form-select" required>
-                                        <option selected disabled>Choisir une action...</option>
-                                        <option value="valider">Valider</option>
-                                        <option value="refuser">Refuser</option>
-                                        <option value="entretien">Demander un entretien</option>
-                                    </select>
-                                    <button class="btn btn-primary" type="submit">Confirmer</button>
-                                </div>
-                            </form>
-
-                            @php
-                                $color = match($candidature->statut) {
-                                    'valider' => 'success',
-                                    'refuser' => 'danger',
-                                    'entretien' => 'warning',
-                                    default => 'secondary'
-                                };
-                            @endphp
-
-                            <span class="badge bg-{{ $color }}">
-                                Statut : {{ ucfirst($candidature->statut ?? 'en attente') }}
-                            </span>
-                        </div>
-                    </div>
-                </div>
+                <div class="col-md-6 col-xl-4">@include('entreprise.offres._candidature')</div>
             @endforeach
         </div>
     @endif
 </div>
 @endsection
-
-
-

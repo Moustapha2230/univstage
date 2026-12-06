@@ -1,209 +1,229 @@
 @extends('layouts.app')
 
+@section('title', 'Trouvez le stage qui lance votre carrière')
+
 @section('content')
 
-<style>
-    .hero-section {
-        background-image: url('{{ asset('images/univstageimage3.jpg') }}');
-        background-size: cover;
-        background-position: center;
-        height: 450px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        color: white;
-        text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.7);
-    }
-
-    .section-bg-light {
-        background: #f4f7fa;
-        padding: 60px 0;
-    }
-
-    .section-title {
-        font-size: 2rem;
-        font-weight: bold;
-        color: #1e3c72;
-        margin-bottom: 40px;
-    }
-
-    .card-offre {
-        border: none;
-        border-radius: 16px;
-        background-color: #ffffff;
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
-        transition: 0.3s ease;
-        height: 100%;
-        overflow: hidden;
-    }
-
-    .card-offre:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
-    }
-
-    .card-offre .card-body {
-        padding: 25px;
-    }
-
-    .badge-duree {
-        background-color: #28a745;
-        color: #fff;
-        font-size: 0.85rem;
-        padding: 5px 10px;
-        border-radius: 20px;
-    }
-
-    .btn-info-small {
-        background-color: #0d6efd;
-        color: white;
-        padding: 8px 14px;
-        font-size: 0.9rem;
-        border-radius: 10px;
-        text-decoration: none;
-    }
-
-    .btn-info-small:hover {
-        background-color: #0b5ed7;
-    }
-</style>
-
 {{-- HERO --}}
-<section class="hero-section">
+<section class="hero">
     <div class="container">
-        <h1 class="display-5 fw-bold">Bienvenue sur UnivStage</h1>
-        <p class="lead">Découvrez les offres, trouvez le bon stage et transformez-le en opportunité d’emploi.</p>
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="eyebrow mb-4"><span class="dot">Nouveau</span> {{ $stats['offres'] }} offres de stage disponibles</span>
+                <h1 class="mb-4">Trouvez le stage qui <span class="text-gradient">lance votre carrière</span>.</h1>
+                <p class="lead mb-4">UnivStage réunit étudiants, entreprises et enseignants : cherchez une offre, postulez en deux clics, suivez vos candidatures et déposez votre rapport au même endroit.</p>
+
+                <form action="{{ route('offres.index') }}" method="GET" class="search-panel d-flex flex-column flex-md-row gap-1">
+                    <div class="input-icon flex-grow-1">
+                        <i class="bi bi-search"></i>
+                        <input type="text" name="q" class="form-control form-control-lg" placeholder="Poste, compétence, entreprise…" aria-label="Recherche">
+                    </div>
+                    <div class="divider d-none d-md-block"></div>
+                    <div class="input-icon" style="min-width: 190px">
+                        <i class="bi bi-geo-alt"></i>
+                        <select name="lieu" class="form-select form-select-lg" aria-label="Ville">
+                            <option value="">Toutes les villes</option>
+                            @foreach ($lieux as $lieu)
+                                <option value="{{ $lieu }}">{{ $lieu }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <button class="btn btn-primary btn-lg px-4" type="submit">Rechercher</button>
+                </form>
+
+                @if ($specialites->isNotEmpty())
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-4">
+                        <span class="small text-muted me-1">Populaire :</span>
+                        @foreach ($specialites->take(5) as $s)
+                            <a href="{{ route('offres.index', ['specialite' => $s->specialite]) }}" class="chip text-decoration-none">{{ $s->specialite }}</a>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="hero-visual">
+                    <div class="hero-blob">
+                        <img src="{{ asset('images/univstageimage3.jpg') }}" alt="" loading="lazy">
+                    </div>
+                    <div class="hero-card" style="top: 2%; left: -6%;">
+                        <span class="icon-box sm bg-soft-success"><i class="bi bi-check2-circle"></i></span>
+                        <div>
+                            <div class="small fw-bold">Candidature acceptée</div>
+                            <div class="text-muted" style="font-size:.75rem">il y a 2 minutes</div>
+                        </div>
+                    </div>
+                    <div class="hero-card" style="bottom: 16%; right: -4%; animation-delay: -2s;">
+                        <span class="icon-box sm bg-soft-primary"><i class="bi bi-briefcase"></i></span>
+                        <div>
+                            <div class="small fw-bold">{{ $stats['entreprises'] }} entreprises</div>
+                            <div class="text-muted" style="font-size:.75rem">recrutent des stagiaires</div>
+                        </div>
+                    </div>
+                    <div class="hero-card" style="bottom: 0; left: 4%; animation-delay: -4s;">
+                        <span class="icon-box sm bg-soft-warning"><i class="bi bi-award"></i></span>
+                        <div>
+                            <div class="small fw-bold">Rapport noté 16/20</div>
+                            <div class="text-muted" style="font-size:.75rem">par votre encadrant</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Chiffres --}}
+        <div class="row g-3 mt-5">
+            @foreach ([
+                ['briefcase', $stats['offres'], 'Offres publiées'],
+                ['buildings', $stats['entreprises'], 'Entreprises partenaires'],
+                ['mortarboard', $stats['etudiants'], 'Étudiants inscrits'],
+                ['send-check', $stats['candidatures'], 'Candidatures envoyées'],
+            ] as [$icone, $valeur, $libelle])
+                <div class="col-6 col-lg-3">
+                    <div class="surface p-3 p-md-4 h-100 reveal">
+                        <i class="bi bi-{{ $icone }} text-primary fs-4"></i>
+                        <div class="stat-number mt-2">{{ $valeur }}</div>
+                        <div class="text-muted small mt-1">{{ $libelle }}</div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
     </div>
 </section>
 
-{{-- OFFRES --}}
-<section class="section-bg-light">
+{{-- DERNIÈRES OFFRES --}}
+<section class="section">
     <div class="container">
-        <h2 class="section-title text-center">Les dernières offres de stage</h2>
-        <div class="row">
-            @forelse($offres as $offre)
-                <div class="col-md-6 col-lg-4 mb-4">
-                    <a href="{{ route('offres.show', $offre->id) }}" class="text-decoration-none text-dark">
-                        <div class="card card-offre h-100">
-                            <div class="card-body">
-                                <h4 class="card-title fw-bold">{{ $offre->titre }}</h4>
-                                <p class="mb-2"><strong>Spécialité :</strong> {{ $offre->specialite ?? 'Non spécifié' }}</p>
-                                <p class="mb-2"><strong>Lieu :</strong> {{ $offre->lieu }}</p>
-                                <p class="mb-3">
-                                    <strong>Date de début :</strong>
-                                    <span class="badge badge-duree">
-                                        {{ \Carbon\Carbon::parse($offre->date_debut)->format('d/m/Y') }}
-                                    </span>
-                                </p>
-                                <div class="text-end">
-                                    <span class="btn btn-info-small">Voir plus</span>
-                                </div>
-                            </div>
-                        </div>
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+            <div>
+                <div class="section-kicker mb-2">Offres récentes</div>
+                <h2 class="section-title mb-0">Les dernières opportunités</h2>
+            </div>
+            <a href="{{ route('offres.index') }}" class="btn btn-soft">Voir toutes les offres <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+
+        @if ($offres->isEmpty())
+            <x-empty icone="briefcase" titre="Aucune offre pour le moment" texte="Les entreprises publieront bientôt leurs premières offres de stage." />
+        @else
+            <div class="row g-4">
+                @foreach ($offres as $offre)
+                    <div class="col-md-6 col-lg-4 reveal">
+                        <x-offre-card :offre="$offre" />
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
+</section>
+
+{{-- SPÉCIALITÉS --}}
+@if ($specialites->isNotEmpty())
+<section class="section pt-0">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-kicker mb-2">Explorer</div>
+            <h2 class="section-title">Parcourir par spécialité</h2>
+        </div>
+        @php
+            $icones = ['Informatique' => 'code-slash', 'IA & Data Science' => 'cpu', 'Marketing' => 'megaphone', 'Finance' => 'graph-up-arrow',
+                'Design' => 'palette', 'Génie Civil' => 'bricks', 'Logistique' => 'truck', 'Électronique' => 'motherboard',
+                'Communication' => 'chat-quote', 'Ressources Humaines' => 'people', 'Droit' => 'bank'];
+            $couleurs = ['primary', 'info', 'warning', 'success', 'danger', 'primary', 'info', 'warning'];
+        @endphp
+        <div class="row g-3">
+            @foreach ($specialites as $i => $s)
+                <div class="col-6 col-md-4 col-lg-3 reveal">
+                    <a href="{{ route('offres.index', ['specialite' => $s->specialite]) }}" class="card card-hover p-3 d-flex flex-row align-items-center gap-3 text-decoration-none h-100">
+                        <span class="icon-box bg-soft-{{ $couleurs[$i % 8] }}"><i class="bi bi-{{ $icones[$s->specialite] ?? 'bookmark' }}"></i></span>
+                        <span class="min-w-0">
+                            <span class="d-block fw-semibold text-body text-truncate">{{ $s->specialite }}</span>
+                            <span class="small text-muted">{{ $s->total }} offre{{ $s->total > 1 ? 's' : '' }}</span>
+                        </span>
                     </a>
                 </div>
-            @empty
-                <div class="col-12 text-center">
-                    <div class="alert alert-warning">Aucune offre disponible pour le moment.</div>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+{{-- COMMENT ÇA MARCHE --}}
+<section class="section" id="comment-ca-marche" style="background: var(--us-surface); border-block: 1px solid var(--us-border);">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-kicker mb-2">Comment ça marche</div>
+            <h2 class="section-title">Une plateforme, trois espaces</h2>
+            <p class="text-muted mx-auto" style="max-width: 560px">Chaque acteur du stage a son espace, pensé pour aller à l'essentiel.</p>
+        </div>
+        <div class="row g-4">
+            @foreach ([
+                ['mortarboard', 'primary', 'Étudiants', ['Recherchez et filtrez les offres', 'Postulez avec votre CV en PDF', 'Suivez vos candidatures en temps réel', 'Déposez votre rapport de stage'], route('register'), 'Je cherche un stage'],
+                ['buildings', 'info', 'Entreprises', ['Publiez vos offres en quelques minutes', 'Recevez et triez les candidatures', 'Acceptez, refusez ou proposez un entretien', 'Échangez par messagerie'], route('register'), 'Je recrute'],
+                ['person-workspace', 'warning', 'Enseignants', ['Recevez les rapports de vos étudiants', 'Téléchargez et notez sur 20', 'Ajoutez un commentaire', 'L\'étudiant est notifié aussitôt'], route('register'), 'J\'encadre'],
+            ] as [$icone, $couleur, $titre, $points, $lien, $cta])
+                <div class="col-lg-4 reveal">
+                    <div class="card h-100 p-4">
+                        <span class="icon-box bg-soft-{{ $couleur }} mb-3"><i class="bi bi-{{ $icone }}"></i></span>
+                        <h4 class="mb-3">{{ $titre }}</h4>
+                        <ul class="list-unstyled d-grid gap-2 mb-4">
+                            @foreach ($points as $point)
+                                <li class="d-flex gap-2"><i class="bi bi-check-circle-fill text-primary"></i><span class="text-muted">{{ $point }}</span></li>
+                            @endforeach
+                        </ul>
+                        <a href="{{ $lien }}" class="btn btn-ghost mt-auto">{{ $cta }} <i class="bi bi-arrow-right ms-1"></i></a>
+                    </div>
                 </div>
-            @endforelse
+            @endforeach
         </div>
     </div>
 </section>
 
-{{-- SECTION FONCTIONNALITÉS --}}
-<section class="bg-white py-5">
+{{-- ENTREPRISES --}}
+@if ($entreprises->isNotEmpty())
+<section class="section">
     <div class="container">
-        <h2 class="text-center mb-5 text-primary">Découvrez nos fonctionnalités</h2>
-        <div class="row justify-content-center">
-            <div class="col-md-4 mb-4">
-                <a href="{{ route('etudiant.trouver_stage') }}" class="text-decoration-none">
-                    <div class="card h-100 shadow-sm border-0 text-center">
-                        <div class="card-body">
-                            <i class="fas fa-search fa-2x text-primary mb-3"></i>
-                            <h5 class="card-title text-dark">Trouver un Stage</h5>
-                            <p class="card-text text-muted">Consultez les offres publiées par les entreprises et postulez avec votre CV.</p>
-                        </div>
-                    </div>
-                </a>
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+            <div>
+                <div class="section-kicker mb-2">Ils recrutent</div>
+                <h2 class="section-title mb-0">Entreprises à la une</h2>
             </div>
-            <div class="col-md-4 mb-4">
-                <a href="{{ route('etudiant.rapport') }}" class="text-decoration-none">
-                    <div class="card h-100 shadow-sm border-0 text-center">
-                        <div class="card-body">
-                            <i class="fas fa-file-upload fa-2x text-success mb-3"></i>
-                            <h5 class="card-title text-dark">Soumettre un Rapport</h5>
-                            <p class="card-text text-muted">Remettez facilement votre rapport à l’enseignant via la plateforme.</p>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            <div class="col-md-4 mb-4">
-                <a href="{{ route('entreprise.offres.create') }}" class="text-decoration-none">
-                    <div class="card h-100 shadow-sm border-0 text-center">
-                        <div class="card-body">
-                            <i class="fas fa-briefcase fa-2x text-warning mb-3"></i>
-                            <h5 class="card-title text-dark">Publier une Offre</h5>
-                            <p class="card-text text-muted">Les entreprises peuvent proposer des stages adaptés à leurs besoins.</p>
-                        </div>
-                    </div>
-                </a>
+            <a href="{{ route('entreprises.index') }}" class="btn btn-soft">Toutes les entreprises <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-3">
+            @foreach ($entreprises as $entreprise)
+                <div class="col-6 col-md-4 col-lg-3 reveal">
+                    <a href="{{ route('entreprises.show', $entreprise->id) }}" class="card card-hover p-3 text-decoration-none h-100 d-flex flex-row align-items-center gap-3">
+                        <x-avatar :user="$entreprise" />
+                        <span class="min-w-0">
+                            <span class="d-block fw-semibold text-body text-truncate">{{ $entreprise->nom_affiche }}</span>
+                            <span class="small text-muted">{{ $entreprise->offres_count }} offre{{ $entreprise->offres_count > 1 ? 's' : '' }}</span>
+                        </span>
+                    </a>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+{{-- CTA --}}
+@guest
+<section class="section pt-0">
+    <div class="container">
+        <div class="cta-band reveal">
+            <div class="row align-items-center g-4 position-relative">
+                <div class="col-lg-8">
+                    <h2 class="text-white mb-2">Prêt à décrocher votre prochain stage ?</h2>
+                    <p class="mb-0 opacity-75">Créez votre compte gratuitement et commencez à postuler dès aujourd'hui.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end d-flex flex-wrap gap-2 justify-content-lg-end">
+                    <a href="{{ route('register') }}" class="btn btn-light btn-lg fw-bold">Créer un compte</a>
+                    <a href="{{ route('offres.index') }}" class="btn btn-lg text-white border border-light border-opacity-50">Voir les offres</a>
+                </div>
             </div>
         </div>
     </div>
 </section>
+@endguest
 
 @endsection
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

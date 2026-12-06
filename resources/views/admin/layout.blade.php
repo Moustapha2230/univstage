@@ -1,100 +1,58 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UnivStage Admin</title>
-
-    <!-- Bootstrap & Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-
-    <!-- Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <style>
-        body {
-            display: flex;
-            min-height: 100vh;
-        }
-
-        .sidebar {
-            width: 250px;
-            background-color: #2c3e50;
-            color: white;
-            padding-top: 30px;
-        }
-
-        .sidebar a {
-            color: white;
-            text-decoration: none;
-        }
-
-        .sidebar .nav-link.active,
-        .sidebar .nav-link:hover {
-            background-color: #1abc9c;
-            border-radius: 5px;
-        }
-
-        .content {
-            flex: 1;
-            padding: 20px;
-            background-color: #f8f9fa;
-        }
-    </style>
+    @include('partials.head')
 </head>
 <body>
+@php $lien = fn ($r) => request()->routeIs($r) ? 'active' : ''; @endphp
+<div class="admin-shell">
+    <aside class="admin-sidebar">
+        <a class="us-brand text-decoration-none mb-4 px-2" href="{{ route('admin.dashboard') }}">
+            <span class="us-logo"><i class="bi bi-mortarboard-fill"></i></span> UnivStage
+        </a>
+        <div class="nav-section">Pilotage</div>
+        <nav class="nav flex-column">
+            <a href="{{ route('admin.dashboard') }}" class="nav-link {{ $lien('admin.dashboard') }}"><i class="bi bi-grid-1x2"></i>Tableau de bord</a>
+            <a href="{{ route('admin.stats.globales') }}" class="nav-link {{ $lien('admin.stats.*') }}"><i class="bi bi-bar-chart-line"></i>Statistiques</a>
+        </nav>
+        <div class="nav-section">Gestion</div>
+        <nav class="nav flex-column">
+            <a href="{{ route('admin.utilisateurs') }}" class="nav-link {{ $lien('admin.utilisateur*') }}"><i class="bi bi-people"></i>Utilisateurs</a>
+            <a href="{{ route('admin.offres') }}" class="nav-link {{ $lien('admin.offres') }}"><i class="bi bi-briefcase"></i>Offres de stage</a>
+            <a href="{{ route('entreprises.index') }}" class="nav-link"><i class="bi bi-buildings"></i>Entreprises</a>
+        </nav>
+        <div class="mt-auto pt-3 border-top border-secondary border-opacity-25">
+            <a href="{{ route('accueil') }}" class="nav-link"><i class="bi bi-box-arrow-up-right"></i>Voir le site</a>
+            <form action="{{ route('admin.logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="nav-link w-100 border-0 bg-transparent text-start"><i class="bi bi-box-arrow-right"></i>Déconnexion</button>
+            </form>
+        </div>
+    </aside>
 
-<!-- Barre latérale -->
-<nav class="sidebar d-flex flex-column p-3">
-    <h4 class="text-white mb-4 text-center">UnivStage Admin</h4>
-
-    <ul class="nav nav-pills flex-column mb-auto">
-        <li class="nav-item">
-            <a href="{{ route('admin.dashboard') }}" class="nav-link text-white">
-                <i class="bi bi-speedometer2 me-2"></i> Dashboard
-            </a>
-        </li>
-        <li>
-            <a href="{{ route('admin.utilisateurs') }}" class="nav-link text-white">
-                <i class="bi bi-people-fill me-2"></i> Utilisateurs
-            </a>
-        </li>
-        <li>
-            <a href="{{ route('admin.offres') }}" class="nav-link text-white">
-                <i class="bi bi-briefcase-fill me-2"></i> Offres de Stage
-            </a>
-        </li>
-        <li>
-            <a href="{{ route('admin.stats.globales') }}" class="nav-link text-white">
-                <i class="bi bi-bar-chart-line me-2"></i> Statistiques
-            </a>
-        </li>
-    </ul>
-
-    <!-- Bouton de déconnexion POST -->
-    <hr>
-    <div class="text-center mt-auto">
-        <form action="{{ route('admin.logout') }}" method="POST">
-            @csrf
-            <button type="submit" class="btn btn-danger btn-sm w-100">Déconnexion</button>
-        </form>
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <button class="btn btn-ghost btn-icon d-lg-none" data-sidebar-toggle aria-label="Menu"><i class="bi bi-list"></i></button>
+            <div class="fw-semibold">@yield('titre', 'Administration')</div>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-ghost btn-icon border-0" data-theme-toggle aria-label="Changer de thème">
+                    <i class="bi bi-moon-stars theme-light"></i><i class="bi bi-sun theme-dark"></i>
+                </button>
+                @auth
+                    <x-avatar :user="auth()->user()" size="sm" />
+                    <span class="small fw-semibold d-none d-sm-inline">{{ auth()->user()->name }}</span>
+                @endauth
+            </div>
+        </header>
+        <main class="admin-content">
+            @yield('content')
+        </main>
     </div>
-</nav>
+</div>
 
-<!-- Contenu principal -->
-<main class="content">
-    @yield('content')
-</main>
-
-<!-- Scripts Bootstrap -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-<!-- Scripts supplémentaires -->
+@include('partials.flash')
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ asset('js/univstage.js') }}?v=2"></script>
 @yield('scripts')
-
 </body>
 </html>
-
-
-

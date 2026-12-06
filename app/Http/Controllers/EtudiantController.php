@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Offre;
+use App\Notifications\Alerte;
 
 
 class EtudiantController extends Controller
@@ -15,7 +16,20 @@ class EtudiantController extends Controller
     // Affiche le profil étudiant
     public function profil()
     {
-        return view('etudiant.profil');
+        return $this->monProfil();
+    }
+
+    public function monProfil()
+    {
+        $etudiant = auth()->user();
+        $stats = [
+            'candidatures' => $etudiant->candidatures()->count(),
+            'acceptees' => $etudiant->candidatures()->where('statut', 'valider')->count(),
+            'favoris' => $etudiant->favoris()->count(),
+            'rapports' => \App\Models\Rapport::where('etudiant_id', $etudiant->id)->count(),
+        ];
+
+        return view('etudiant.profil', compact('etudiant', 'stats'));
     }
 
     // Affiche les candidatures envoyées
@@ -37,27 +51,17 @@ class EtudiantController extends Controller
     }
 
     // Traiter l'envoi du rapport
-    public function soumettreRapport(Request $request)
-    {
-        $request->validate([
-            'rapport' => 'required|mimes:pdf|max:2048'
-        ]);
-
-        $path = $request->file('rapport')->store('rapports', 'public');
-
-        return redirect()->back()->with('success', 'Rapport soumis avec succès.');
-    }
 
     public function enregistrerRapport(Request $request)
 {
     $request->validate([
-        'enseignant_email' => 'required|email|exists:utilisateurs,email',
+        'enseignant_email' => ['required', 'email', \Illuminate\Validation\Rule::exists('utilisateurs', 'email')->where('role', 'enseignant')],
         'rapport' => 'required|mimes:pdf|max:2048',
     ]);
 
     $enseignant = \App\Models\Utilisateur::where('email', $request->enseignant_email)->first();
 
-    $chemin = $request->file('rapport')->store('rapports', 'public');
+    $chemin = $request->file('rapport')->store('prive/rapports', 'local');
 
     \App\Models\Rapport::create([
         'etudiant_id' => auth()->id(),
@@ -65,6 +69,14 @@ class EtudiantController extends Controller
         'enseignant_email' => $enseignant->email, // <-- AJOUT OBLIGATOIRE
         'fichier' => $chemin,
     ]);
+
+    $enseignant->notify(new Alerte(
+        'Nouveau rapport à corriger',
+        auth()->user()->name . ' vous a envoyé son rapport de stage.',
+        route('enseignant.rapports.index'),
+        'file-earmark-text',
+        'info'
+    ));
 
     return back()->with('success', 'Rapport soumis avec succès.');
 }
@@ -102,9 +114,17 @@ public function updateProfil(Request $request)
         'niveau_etude' => 'nullable|string',
         'specialite' => 'nullable|string',
         'etablissement' => 'nullable|string',
+        'photo' => self::REGLE_PHOTO,
+        'cv' => 'nullable|file|mimes:pdf|max:2048',
     ]);
 
-    $etudiant->update($request->all());
+    if ($request->hasFile('cv')) {
+        $this->supprimerFichier($etudiant->cv);
+        $etudiant->cv = $request->file('cv')->store('prive/cv', 'local');
+    }
+    $this->enregistrerPhoto($request, $etudiant);
+
+    $etudiant->update($request->only('nom', 'prenom', 'email', 'niveau_etude', 'specialite', 'etablissement'));
 
     return redirect()->route('etudiant.profil')->with('success', 'Profil mis à jour avec succès.');
 }
@@ -119,9 +139,14 @@ public function supprimerCandidature($id)
         abort(403, 'Accès refusé');
     }
 
+    if ($candidature->statut === 'valider') {
+        return back()->with('error', 'Une candidature acceptée ne peut plus être retirée.');
+    }
+
+    $this->supprimerFichier($candidature->cv);
     $candidature->delete();
 
-    return redirect()->route('etudiant.candidatures')->with('success', 'Candidature supprimée avec succès.');
+    return redirect()->route('etudiant.candidatures')->with('success', 'Candidature retirée.');
 }
 
 
@@ -150,61 +175,23 @@ public function updateMotDePasse(Request $request)
 
 public function trouverStage(Request $request)
 {
-    $specialites = Offre::select('specialite')->distinct()->pluck('specialite');
-    $lieux = Offre::select('lieu')->distinct()->pluck('lieu');
+    $specialites = Offre::whereNotNull('specialite')->distinct()->orderBy('specialite')->pluck('specialite');
+    $lieux = Offre::select('lieu')->distinct()->orderBy('lieu')->pluck('lieu');
 
-    $offres = Offre::query()
-        ->when($request->filled('specialite'), function ($query) use ($request) {
-            $query->where('specialite', $request->specialite);
-        })
-        ->when($request->filled('lieu'), function ($query) use ($request) {
-            $query->where('lieu', $request->lieu);
-        })
-        ->latest()
-        ->get();
+    $offres = Offre::with('entreprise')
+        ->withCount('candidatures')
+        ->filtrer($request)
+        ->paginate(9)
+        ->withQueryString();
 
-    return view('etudiant.trouver_stage', compact('offres', 'specialites', 'lieux'));
+    auth()->user()->load('favoris');
+    $postulees = \App\Models\Candidature::where('etudiant_id', auth()->id())->pluck('offre_id');
+
+    return view('etudiant.trouver_stage', compact('offres', 'specialites', 'lieux', 'postulees'));
 }
 
 
 
-public function postuler(Request $request, $offreId)
-{
-
-    $request->validate([
-        'lettre_motivation' => 'required|string',
-        'cv' => 'required|mimes:pdf|max:2048'
-    ]);
-
-    // Vérifie que l'étudiant n’a pas déjà postulé à cette offre
-    $exists = \App\Models\Candidature::where('etudiant_id', auth()->id())
-                ->where('offre_id', $offreId)
-                ->exists();
-
-    if ($exists) {
-        dd('Candidature existe déjà'); // ← TEST ici
-        return back()->with('error', 'Vous avez déjà postulé à cette offre.');
-    }
-
-    try {
-        // Enregistre le fichier dans storage/app/public/cv/
-        $cvPath = $request->file('cv')->store('cv', 'public');
-
-        // Crée la candidature
-        $nouvelle = \App\Models\Candidature::create([
-            'etudiant_id' => auth()->id(),
-            'offre_id' => $offreId,
-            'lettre_motivation' => $request->lettre_motivation,
-            'cv' => $cvPath, // exemple : 'cv/moncv.pdf'
-            'statut' => 'en attente'
-        ]);
-
-
-
-    } catch (\Exception $e) {
-        return back()->with('error', 'Erreur : ' . $e->getMessage());
-    }
-}
 
 
 

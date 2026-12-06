@@ -1,58 +1,35 @@
 @extends('admin.layout')
 
+@section('titre', 'Statistiques')
+
 @section('content')
-<div class="container-fluid py-4">
-    <h2 class="fw-bold mb-4">Statistiques globales</h2>
-
-    <div class="row g-4">
-        <div class="col-md-3">
-            <div class="card shadow text-center">
-                <div class="card-body">
-                    <h6 class="text-muted">Offres publiées</h6>
-                    <h3>{{ $nbOffres }}</h3>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card shadow text-center">
-                <div class="card-body">
-                    <h6 class="text-muted">Candidatures envoyées</h6>
-                    <h3>{{ $nbCandidatures }}</h3>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card shadow text-center">
-                <div class="card-body">
-                    <h6 class="text-muted">Stages validés</h6>
-                    <h3>{{ $nbStagesValidés }}</h3>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card shadow text-center">
-                <div class="card-body">
-                    <h6 class="text-muted">Taux d'insertion</h6>
-                    <h3>{{ $tauxInsertion }}%</h3>
-                </div>
-            </div>
-        </div>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Statistiques globales</h1>
+        <p class="text-muted mb-0">Les indicateurs clés de la plateforme.</p>
     </div>
+    <a href="{{ route('admin.stats.taux_candidatures') }}" class="btn btn-soft"><i class="bi bi-bar-chart me-1"></i>Candidatures par offre</a>
+</div>
 
-    <div class="row mt-5">
-        <div class="col-md-6 offset-md-3">
-            <a href="{{ route('admin.stats.taux_candidatures') }}" class="text-decoration-none">
-                <div class="card bg-info text-white text-center shadow">
-                    <div class="card-body">
-                        <h5 class="card-title">📊 Voir le taux de candidatures par offre</h5>
-                        <p class="card-text">Cliquez ici pour consulter le détail du taux de candidatures par offre.</p>
-                    </div>
-                </div>
-            </a>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><x-stat icone="briefcase" :valeur="$nbOffres" libelle="Offres publiées" /></div>
+    <div class="col-6 col-xl-3"><x-stat icone="send" :valeur="$nbCandidatures" libelle="Candidatures envoyées" couleur="info" /></div>
+    <div class="col-6 col-xl-3"><x-stat icone="check2-circle" :valeur="$nbStagesValidés" libelle="Stages validés" couleur="success" /></div>
+    <div class="col-6 col-xl-3"><x-stat icone="graph-up-arrow" :valeur="$tauxInsertion . ' %'" libelle="Taux d'insertion" couleur="warning" /></div>
+</div>
+
+<div class="surface p-4 p-md-5">
+    <div class="row align-items-center g-4">
+        <div class="col-md-7">
+            <h5 class="mb-2">Taux d'insertion professionnelle</h5>
+            <p class="text-muted mb-0">Part des étudiants inscrits dont au moins une candidature a été acceptée par une entreprise.</p>
+        </div>
+        <div class="col-md-5">
+            <div class="d-flex justify-content-between small mb-2"><span class="text-muted">Insertion</span><strong>{{ $tauxInsertion }} %</strong></div>
+            <div class="progress" style="height: 12px; background: var(--us-surface-2)" role="progressbar" aria-label="Taux d'insertion" aria-valuenow="{{ $tauxInsertion }}" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar rounded-pill" style="width: {{ $tauxInsertion }}%; background: var(--us-primary)"></div>
+            </div>
         </div>
     </div>
 </div>
 @endsection
-
-
-

@@ -1,35 +1,23 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Http\Request;
-;
 
 class HomeController extends Controller
 {
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
         $this->middleware('auth');
     }
 
-    /**
-     * Show the application dashboard.
-     *
-     * @return \Illuminate\Contracts\Support\Renderable
-     */
-
-     public function index()
+    /** Après connexion, chaque rôle arrive dans son espace. */
+    public function index()
     {
-        return redirect()->route('accueil'); // Redirige vers ta vraie page d’accueil
+        return match (auth()->user()->role) {
+            'etudiant' => redirect()->route('etudiant.trouver_stage'),
+            'entreprise' => redirect()->route('entreprise.offres.index'),
+            'enseignant' => redirect()->route('enseignant.rapports.index'),
+            'admin' => redirect()->route('admin.dashboard'),
+            default => redirect()->route('accueil'),
+        };
     }
 }
-
-
-
-
-
-

@@ -1,36 +1,41 @@
 @extends('layouts.app')
 
+@section('title', 'Modifier le profil')
+
 @section('content')
-<div class="container mt-5">
-    <div class="card shadow p-4 bg-white">
-        <h3 class="mb-4 text-success">Modifier le profil</h3>
-        <form action="{{ route('entreprise.profil.update') }}" method="POST">
-            @csrf
-            @method('PUT')
+<x-page-header titre="Modifier le profil" sous-titre="Mettez à jour les informations de votre entreprise." :fil="['Profil' => route('entreprise.profil'), 'Modifier' => null]" />
 
-            <div class="mb-3">
-                <label>Nom</label>
-                <input type="text" name="nom" class="form-control" value="{{ $entreprise->nom }}">
+<div class="container" style="max-width: 820px">
+    <form action="{{ route('entreprise.profil.update') }}" method="POST" class="surface p-4 p-md-5" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
+        <div class="row g-3">
+            @include('partials.photo-picker', ['utilisateur' => $entreprise, 'libelle' => 'Logo de l\'entreprise'])
+            <div class="col-md-6">
+                <label class="form-label" for="nom">Nom de l'entreprise</label>
+                <input type="text" id="nom" name="nom" class="form-control" value="{{ old('nom', $entreprise->nom) }}" required>
             </div>
-            <div class="mb-3">
-                <label>Prénom</label>
-                <input type="text" name="prenom" class="form-control" value="{{ $entreprise->prenom }}">
+            <div class="col-md-6">
+                <label class="form-label" for="prenom">Personne à contacter</label>
+                <input type="text" id="prenom" name="prenom" class="form-control" value="{{ old('prenom', $entreprise->prenom) }}" required>
             </div>
-            <div class="mb-3">
-                <label>Email</label>
-                <input type="email" name="email" class="form-control" value="{{ $entreprise->email }}">
+            <div class="col-12">
+                <label class="form-label" for="email">Email</label>
+                <input type="email" id="email" name="email" class="form-control" value="{{ old('email', $entreprise->email) }}" required>
             </div>
-            <div class="mb-3">
-                <label>Domaine</label>
-                <input type="text" name="domaine" class="form-control" value="{{ $entreprise->domaine }}">
+            <div class="col-md-6">
+                <label class="form-label" for="domaine_travail">Domaine d'activité</label>
+                <input type="text" id="domaine_travail" name="domaine_travail" class="form-control" value="{{ old('domaine_travail', $entreprise->domaine_travail) }}" placeholder="ex : Informatique">
             </div>
-            <div class="mb-3">
-                <label>Adresse</label>
-                <input type="text" name="adresse" class="form-control" value="{{ $entreprise->adresse }}">
+            <div class="col-md-6">
+                <label class="form-label" for="adresse">Adresse / ville</label>
+                <input type="text" id="adresse" name="adresse" class="form-control" value="{{ old('adresse', $entreprise->adresse) }}">
             </div>
-
-            <button type="submit" class="btn btn-success">Enregistrer</button>
-        </form>
-    </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-4 border-top">
+            <a href="{{ route('entreprise.profil') }}" class="btn btn-ghost">Annuler</a>
+            <button type="submit" class="btn btn-primary px-4">Enregistrer</button>
+        </div>
+    </form>
 </div>
 @endsection

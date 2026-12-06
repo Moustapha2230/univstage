@@ -1,64 +1,38 @@
 @extends('layouts.app')
 
+@section('title', 'Soumettre un rapport')
+
 @section('content')
-<style>
-    body {
-        background: linear-gradient(to right, #74ebd5, #acb6e5);
-    }
-    .card-form {
-        background: white;
-        border-radius: 12px;
-        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-        padding: 40px;
-        margin-top: 50px;
-    }
-</style>
+<x-page-header titre="Soumettre un rapport de stage" sous-titre="Votre enseignant encadrant recevra une notification dès l'envoi." :fil="['Espace étudiant' => route('etudiant.profil'), 'Soumettre un rapport' => null]" />
 
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card-form">
-                <h3 class="text-center mb-4 text-primary">📄 Soumettre un Rapport de Stage</h3>
-
-                @if (session('success'))
-                    <div class="alert alert-success text-center">{{ session('success') }}</div>
-                @endif
-
-                @if ($errors->any())
-                    <div class="alert alert-danger">
-                        <ul class="mb-0">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
-                <form action="{{ route('etudiant.rapport.envoyer') }}" method="POST" enctype="multipart/form-data">
-
-                    @csrf
-
-                    <div class="mb-3">
-                        <label class="form-label">Email de l'enseignant</label>
-                        <input type="email" name="enseignant_email" class="form-control" placeholder="ex: prof@univ.tn" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Fichier PDF du Rapport</label>
-                        <input type="file" name="rapport" class="form-control" accept=".pdf" required>
-                    </div>
-
-                    <div class="text-center">
-                        <button type="submit" class="btn btn-primary px-5 py-2">Soumettre</button>
-                    </div>
-                </form>
-
+<div class="container" style="max-width: 760px">
+    <div class="surface p-4 p-md-5">
+        <form action="{{ route('etudiant.rapport.envoyer') }}" method="POST" enctype="multipart/form-data" data-loading>
+            @csrf
+            <div class="mb-4">
+                <label class="form-label" for="enseignant_email">Email de l'enseignant encadrant</label>
+                <div class="input-icon">
+                    <i class="bi bi-envelope"></i>
+                    <input type="email" id="enseignant_email" name="enseignant_email" value="{{ old('enseignant_email') }}" class="form-control @error('enseignant_email') is-invalid @enderror" placeholder="ex : prof@univ.tn" required>
+                </div>
+                @error('enseignant_email')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                <div class="form-text">L'enseignant doit avoir un compte sur UnivStage.</div>
             </div>
-        </div>
+            <div class="mb-4">
+                <label class="form-label">Fichier du rapport (PDF, 2 Mo max)</label>
+                <label class="dropzone d-block">
+                    <input type="file" name="rapport" accept=".pdf" required>
+                    <i class="bi bi-file-earmark-arrow-up fs-1 text-primary"></i>
+                    <div class="fw-semibold mt-2" data-file-name>Glissez votre rapport ici ou cliquez pour choisir</div>
+                    <div class="small text-muted">Format PDF uniquement</div>
+                </label>
+                @error('rapport')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+            </div>
+            <div class="d-flex flex-column flex-sm-row gap-2 justify-content-between">
+                <a href="{{ route('etudiant.rapports') }}" class="btn btn-ghost">Voir mes rapports</a>
+                <button type="submit" class="btn btn-primary px-5"><i class="bi bi-send me-2"></i>Soumettre</button>
+            </div>
+        </form>
     </div>
 </div>
 @endsection
-
-
-
-
