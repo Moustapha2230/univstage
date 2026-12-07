@@ -12,15 +12,11 @@ class Utilisateur extends Authenticatable
 
     protected $fillable = [
         'nom', 'prenom', 'email', 'password', 'role',
-        'niveau_etude', 'specialite', 'etablissement',
-        'domaine_travail', 'adresse',
+        'niveau_etude', 'specialite',
+        'domaine_travail', 'adresse', 'telephone',
     ];
 
     protected $hidden = ['password'];
-
-    protected $casts = [
-        'insertion_professionnelle' => 'boolean',
-    ];
 
     /** Nom affiché : « Prénom Nom » (les vues utilisaient déjà $user->name). */
     public function getNameAttribute(): string
@@ -32,6 +28,42 @@ class Utilisateur extends Authenticatable
     public function getNomAfficheAttribute(): string
     {
         return $this->role === 'entreprise' ? ($this->nom ?: $this->name) : $this->name;
+    }
+
+    /** Le numéro est toujours enregistré sur 8 chiffres (sans +222, 00222 ni espaces). */
+    public function setTelephoneAttribute($valeur): void
+    {
+        $chiffres = preg_replace('/\D/', '', (string) $valeur);
+        $chiffres = preg_replace('/^(00)?222(?=\d{8}$)/', '', $chiffres);
+        $this->attributes['telephone'] = $chiffres !== '' ? $chiffres : null;
+    }
+
+    /** Numéro au format international sans espaces (ex : 22234123456), ou null. */
+    public function getTelephoneInternationalAttribute(): ?string
+    {
+        $chiffres = preg_replace('/\D/', '', (string) $this->telephone);
+        if ($chiffres === '') {
+            return null;
+        }
+        return strlen($chiffres) === 8 ? '222' . $chiffres : $chiffres;
+    }
+
+    /** Lien WhatsApp avec un message pré-rempli. */
+    public function whatsappUrl(string $message = ''): ?string
+    {
+        $numero = $this->telephone_international;
+        return $numero ? 'https://wa.me/' . $numero . ($message !== '' ? '?text=' . rawurlencode($message) : '') : null;
+    }
+
+    /** Affichage lisible : +222 34 12 34 56 */
+    public function getTelephoneAfficheAttribute(): ?string
+    {
+        $numero = $this->telephone_international;
+        if (!$numero) {
+            return null;
+        }
+        $local = str_starts_with($numero, '222') ? substr($numero, 3) : $numero;
+        return '+222 ' . trim(chunk_split($local, 2, ' '));
     }
 
     public function getPhotoUrlAttribute(): ?string

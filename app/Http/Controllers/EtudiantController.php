@@ -8,7 +8,6 @@ use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Offre;
-use App\Notifications\Alerte;
 
 
 class EtudiantController extends Controller
@@ -26,7 +25,6 @@ class EtudiantController extends Controller
             'candidatures' => $etudiant->candidatures()->count(),
             'acceptees' => $etudiant->candidatures()->where('statut', 'valider')->count(),
             'favoris' => $etudiant->favoris()->count(),
-            'rapports' => \App\Models\Rapport::where('etudiant_id', $etudiant->id)->count(),
         ];
 
         return view('etudiant.profil', compact('etudiant', 'stats'));
@@ -44,52 +42,6 @@ class EtudiantController extends Controller
 
 
 
-    // Formulaire pour soumettre un rapport
-    public function formRapport()
-    {
-        return view('etudiant.rapport');
-    }
-
-    // Traiter l'envoi du rapport
-
-    public function enregistrerRapport(Request $request)
-{
-    $request->validate([
-        'enseignant_email' => ['required', 'email', \Illuminate\Validation\Rule::exists('utilisateurs', 'email')->where('role', 'enseignant')],
-        'rapport' => 'required|mimes:pdf|max:2048',
-    ]);
-
-    $enseignant = \App\Models\Utilisateur::where('email', $request->enseignant_email)->first();
-
-    $chemin = $request->file('rapport')->store('prive/rapports', 'local');
-
-    \App\Models\Rapport::create([
-        'etudiant_id' => auth()->id(),
-        'enseignant_id' => $enseignant->id,
-        'enseignant_email' => $enseignant->email, // <-- AJOUT OBLIGATOIRE
-        'fichier' => $chemin,
-    ]);
-
-    $enseignant->notify(new Alerte(
-        'Nouveau rapport à corriger',
-        auth()->user()->name . ' vous a envoyé son rapport de stage.',
-        route('enseignant.rapports.index'),
-        'file-earmark-text',
-        'info'
-    ));
-
-    return back()->with('success', 'Rapport soumis avec succès.');
-}
-
-public function mesRapports()
-{
-    $rapports = \App\Models\Rapport::where('etudiant_id', auth()->id())
-        ->with('enseignant')
-        ->latest()
-        ->get();
-
-    return view('etudiant.mes_rapports', compact('rapports'));
-}
 
 
 
@@ -113,7 +65,7 @@ public function updateProfil(Request $request)
         'email' => 'required|email|unique:utilisateurs,email,' . $etudiant->id,
         'niveau_etude' => 'nullable|string',
         'specialite' => 'nullable|string',
-        'etablissement' => 'nullable|string',
+        'telephone' => self::REGLE_TELEPHONE,
         'photo' => self::REGLE_PHOTO,
         'cv' => 'nullable|file|mimes:pdf|max:2048',
     ]);
@@ -124,9 +76,9 @@ public function updateProfil(Request $request)
     }
     $this->enregistrerPhoto($request, $etudiant);
 
-    $etudiant->update($request->only('nom', 'prenom', 'email', 'niveau_etude', 'specialite', 'etablissement'));
+    $etudiant->update($request->only('nom', 'prenom', 'email', 'niveau_etude', 'specialite', 'telephone'));
 
-    return redirect()->route('etudiant.profil')->with('success', 'Profil mis à jour avec succès.');
+    return redirect()->route('etudiant.profil')->with('success', __('Profil mis à jour avec succès.'));
 }
 
 
@@ -136,17 +88,17 @@ public function supprimerCandidature($id)
 
     // On vérifie que la candidature appartient bien à l'étudiant connecté
     if ($candidature->etudiant_id != auth()->id()) {
-        abort(403, 'Accès refusé');
+        abort(403, __('Accès refusé'));
     }
 
     if ($candidature->statut === 'valider') {
-        return back()->with('error', 'Une candidature acceptée ne peut plus être retirée.');
+        return back()->with('error', __('Une candidature acceptée ne peut plus être retirée.'));
     }
 
     $this->supprimerFichier($candidature->cv);
     $candidature->delete();
 
-    return redirect()->route('etudiant.candidatures')->with('success', 'Candidature retirée.');
+    return redirect()->route('etudiant.candidatures')->with('success', __('Candidature retirée.'));
 }
 
 
@@ -161,14 +113,14 @@ public function updateMotDePasse(Request $request)
     $user = auth()->user();
 
     if (!Hash::check($request->current_password, $user->password)) {
-        return back()->withErrors(['current_password' => 'Le mot de passe actuel est incorrect.']);
+        return back()->withErrors(['current_password' => __('Le mot de passe actuel est incorrect.')]);
     }
 
     $user->update([
         'password' => Hash::make($request->new_password),
     ]);
 
-    return back()->with('success', 'Mot de passe mis à jour avec succès.');
+    return back()->with('success', __('Mot de passe mis à jour avec succès.'));
 }
 
 

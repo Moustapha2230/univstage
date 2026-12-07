@@ -1,23 +1,23 @@
 @extends('layouts.app')
 
-@section('title', 'Messagerie')
+@section('title', __('Messagerie'))
 
 @section('content')
-<x-page-header titre="Messagerie" sous-titre="Vos échanges avec les entreprises, étudiants et enseignants." :fil="['Messagerie' => null]">
+<x-page-header :titre="__('Messagerie')" :sous-titre="__('Vos échanges entre étudiants et entreprises.')" :fil="['Messagerie' => null]">
     <x-slot:actions>
-        <a href="{{ route('messagerie.create') }}" class="btn btn-primary"><i class="bi bi-pencil-square me-1"></i>Nouveau message</a>
+        <a href="{{ route('messagerie.create') }}" class="btn btn-primary"><i class="bi bi-pencil-square me-1"></i>{{ __('Nouveau message') }}</a>
     </x-slot:actions>
 </x-page-header>
 
 <div class="container" style="max-width: 900px">
     @if ($conversations->isEmpty())
-        <x-empty icone="chat-dots" titre="Aucune conversation" texte="Démarrez un échange avec une entreprise ou un étudiant.">
-            <a href="{{ route('messagerie.create') }}" class="btn btn-soft">Écrire un message</a>
+        <x-empty icone="chat-dots" :titre="__('Aucune conversation')" :texte="__('Démarrez un échange avec une entreprise ou un étudiant.')">
+            <a href="{{ route('messagerie.create') }}" class="btn btn-soft">{{ __('Écrire un message') }}</a>
         </x-empty>
     @else
         <div class="input-icon mb-3">
             <i class="bi bi-search"></i>
-            <input type="search" id="rechercheConv" class="form-control" placeholder="Rechercher une conversation…" aria-label="Rechercher une conversation">
+            <input type="search" id="rechercheConv" class="form-control" placeholder="{{ __('Rechercher une conversation…') }}" aria-label="{{ __('Rechercher une conversation') }}">
         </div>
         <div class="surface overflow-hidden" id="listeConv">
             @foreach ($conversations as $id => $messages)
@@ -35,7 +35,7 @@
                                 <span class="small text-muted text-nowrap">{{ $dernier->created_at->diffForHumans() }}</span>
                             </div>
                             <div class="small text-muted text-truncate">
-                                @if ($dernier->expediteur_id == auth()->id())<span class="text-body">Vous :</span>@endif
+                                @if ($dernier->expediteur_id == auth()->id())<span class="text-body">{{ __('Vous :') }}</span>@endif
                                 {{ $dernier->contenu }}
                             </div>
                         </div>
@@ -44,7 +44,7 @@
                 @endif
             @endforeach
         </div>
-        <p class="text-center text-muted small mt-3 d-none" id="aucuneConv">Aucune conversation ne correspond.</p>
+        <p class="text-center text-muted small mt-3 d-none" id="aucuneConv">{{ __('Aucune conversation ne correspond.') }}</p>
     @endif
 </div>
 @push('scripts')

@@ -23,23 +23,7 @@ DB --> System : Confirmation
 System --> UI : Afficher la confirmation
 UI --> Étudiant : Notification candidature envoyée
 
-== 3️⃣ Soumettre un rapport de stage ==
-actor Étudiant
-participant "Interface" as UI
-participant "Système" as System
-participant "Base de Données" as DB
-participant "Enseignant" as Prof
-
-Étudiant -> UI : Importer le rapport
-UI -> System : Vérifier format et taille
-System -> DB : Enregistrer le rapport
-DB --> System : Confirmation
-System -> Prof : Notifier le dépôt
-Prof --> System : Accuser réception
-System --> UI : Afficher confirmation
-UI --> Étudiant : Message de succès
-
-== 4️⃣ Gérer les candidatures ==
+== 3️⃣ Gérer les candidatures ==
 actor Entreprise
 participant "Interface" as UI
 participant "Système" as System
@@ -50,27 +34,11 @@ UI -> System : Récupérer la liste
 System -> DB : Extraire les candidatures
 DB --> System : Envoyer données
 System --> UI : Afficher la liste
-UI --> Entreprise : Interaction avec les candidatures (Accepter/Refuser)
+UI --> Entreprise : Interaction avec les candidatures (Accepter / Refuser / Entretien)
+System -> DB : Mettre à jour le statut
+System --> UI : Notifier l'étudiant
 
-== 5️⃣ Noter un rapport ==
-actor Enseignant
-participant "Interface" as UI
-participant "Système" as System
-participant "Base de Données" as DB
-
-Enseignant -> UI : Ouvrir un rapport
-UI -> System : Charger le rapport
-System -> DB : Récupérer le rapport
-DB --> System : Envoyer les données
-System --> UI : Afficher le rapport
-Enseignant -> UI : Ajouter une note/commentaire
-UI -> System : Enregistrer la note
-System -> DB : Mise à jour du rapport
-DB --> System : Confirmation
-System --> UI : Afficher succès
-UI --> Enseignant : Message de confirmation
-
-== 6️⃣ Envoyer un message ==
+== 4️⃣ Envoyer un message ==
 actor Utilisateur
 participant "Interface" as UI
 participant "Système" as System

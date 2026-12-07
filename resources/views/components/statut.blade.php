@@ -7,4 +7,4 @@
         default => ['En attente', 'warning'],
     };
 @endphp
-<span {{ $attributes->merge(['class' => "status bg-soft-$couleur"]) }}>{{ $libelle }}</span>
+<span {{ $attributes->merge(['class' => "status bg-soft-$couleur"]) }}>{{ __($libelle) }}</span>

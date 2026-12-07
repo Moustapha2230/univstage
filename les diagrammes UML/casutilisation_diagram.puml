@@ -4,31 +4,24 @@ left to right direction
 
 actor "👨‍🎓 Étudiant" as Etudiant
 actor "🏢 Entreprise" as Entreprise
-actor "👨‍🏫 Enseignant" as Enseignant
-actor "🛠️ Administrateur" as Administrateur
 
 rectangle UnivStage {
 
     usecase "Créer un compte" as U1
-
     usecase "S'authentifier" as U2
+    usecase "Modifier son profil (photo, CV)" as U3
 
-    usecase "Modifier son profil" as U3
-    usecase "Consulter les offres de stage" as U4
-    usecase "Postuler à une offre" as U5
-    usecase "Suivre ses candidatures" as U6
-    usecase "Soumettre un rapport de stage" as U7
-    usecase "Envoyer/recevoir des messages" as U9
+    usecase "Rechercher et filtrer les offres" as U4
+    usecase "Mettre une offre en favori" as U5
+    usecase "Postuler à une offre" as U6
+    usecase "Suivre / retirer ses candidatures" as U7
 
-    usecase "Gérer les offres de stage" as U10
-    usecase "Gérer les candidatures reçues" as U12
-    usecase "publier des offres" as U13
+    usecase "Publier une offre de stage" as U10
+    usecase "Gérer ses offres" as U11
+    usecase "Traiter les candidatures reçues" as U12
 
-    usecase "Télécharger un rapport de stage" as U16
-    usecase "Noter un rapport de stage" as U17
-
-    usecase "Gérer les utilisateurs" as U18
-    usecase "Accéder aux statistiques" as U19
+    usecase "Envoyer / recevoir des messages" as U20
+    usecase "Consulter ses notifications" as U21
 }
 
 Etudiant -- U1
@@ -38,40 +31,26 @@ Etudiant -- U4
 Etudiant -- U5
 Etudiant -- U6
 Etudiant -- U7
-Etudiant -- U9
+Etudiant -- U20
+Etudiant -- U21
 
 Entreprise -- U1
 Entreprise -- U2
+Entreprise -- U3
 Entreprise -- U10
+Entreprise -- U11
 Entreprise -- U12
-Entreprise -- U13
-Entreprise -- U9
-
-Enseignant -- U1
-Enseignant -- U2
-Enseignant -- U16
-Enseignant -- U17
-Enseignant -- U9
-
-Administrateur -- U1
-Administrateur -- U2
-Administrateur -- U18
-Administrateur -- U19
+Entreprise -- U20
+Entreprise -- U21
 
 U3 ..> U2 : <<include>>
-U4 ..> U2 : <<include>>
 U5 ..> U2 : <<include>>
 U6 ..> U2 : <<include>>
 U7 ..> U2 : <<include>>
-U9 ..> U2 : <<include>>
 U10 ..> U2 : <<include>>
+U11 ..> U2 : <<include>>
 U12 ..> U2 : <<include>>
-U13 ..> U2 : <<include>>
-U16 ..> U2 : <<include>>
-U17 ..> U2 : <<include>>
-U18 ..> U2 : <<include>>
-U19 ..> U2 : <<include>>
+U20 ..> U2 : <<include>>
+U21 ..> U2 : <<include>>
 
 @enduml
-
-

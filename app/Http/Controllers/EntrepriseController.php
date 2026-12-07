@@ -55,7 +55,7 @@ class EntrepriseController extends Controller
             'entreprise_id' => auth()->id(),
         ]);
 
-        return redirect()->route('entreprise.offres.index')->with('success', 'Offre créée avec succès.');
+        return redirect()->route('entreprise.offres.index')->with('success', __('Offre créée avec succès.'));
     }
 
     // Afficher le formulaire d'édition d'une offre
@@ -90,7 +90,7 @@ class EntrepriseController extends Controller
         ]);
 
 
-        return redirect()->route('entreprise.offres.index')->with('success', 'Offre mise à jour avec succès.');
+        return redirect()->route('entreprise.offres.index')->with('success', __('Offre mise à jour avec succès.'));
     }
 
     // Supprimer une offre
@@ -104,7 +104,7 @@ class EntrepriseController extends Controller
 
         $offre->delete();
 
-        return redirect()->route('entreprise.offres.index')->with('success', 'Offre supprimée avec succès.');
+        return redirect()->route('entreprise.offres.index')->with('success', __('Offre supprimée avec succès.'));
     }
 
     // Voir toutes les candidatures reçues pour toutes les offres de l'entreprise
@@ -147,15 +147,6 @@ public function actionCandidature(Request $request, $id)
     $candidature->statut = $request->action;
     $candidature->save();
 
-    // Si la candidature est validée, on met à jour l'insertion professionnelle de l'étudiant
-    if ($request->action === 'valider') {
-        $etudiant = $candidature->etudiant;
-        if ($etudiant) {
-            $etudiant->insertion_professionnelle = true;
-            $etudiant->save();
-        }
-    }
-
     $notifications = [
         'valider' => ['Candidature acceptée 🎉', 'check-circle', 'success'],
         'refuser' => ['Candidature refusée', 'x-circle', 'danger'],
@@ -165,13 +156,14 @@ public function actionCandidature(Request $request, $id)
 
     $candidature->etudiant?->notify(new Alerte(
         $titre,
-        auth()->user()->nom_affiche . ' a mis à jour votre candidature pour « ' . $candidature->offre->titre . ' ».',
+        ':nom a mis à jour votre candidature pour « :offre ».',
         route('etudiant.candidatures'),
         $icone,
-        $couleur
+        $couleur,
+        ['nom' => auth()->user()->nom_affiche, 'offre' => $candidature->offre->titre]
     ));
 
-    return back()->with('success', 'Statut mis à jour avec succès.');
+    return back()->with('success', __('Statut mis à jour avec succès.'));
 }
 
 
@@ -200,14 +192,15 @@ public function actionCandidature(Request $request, $id)
             'email' => 'required|email|unique:utilisateurs,email,' . auth()->id(),
             'domaine_travail' => 'nullable|string',
             'adresse' => 'nullable|string',
+            'telephone' => self::REGLE_TELEPHONE,
             'photo' => self::REGLE_PHOTO,
         ]);
 
         $entreprise = auth()->user();
-        $entreprise->update($request->only('nom', 'prenom', 'email', 'domaine_travail', 'adresse'));
+        $entreprise->update($request->only('nom', 'prenom', 'email', 'domaine_travail', 'adresse', 'telephone'));
         $this->enregistrerPhoto($request, $entreprise);
 
-        return redirect()->route('entreprise.profil')->with('success', 'Profil mis à jour avec succès.');
+        return redirect()->route('entreprise.profil')->with('success', __('Profil mis à jour avec succès.'));
     }
 }
 

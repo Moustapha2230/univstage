@@ -10,7 +10,7 @@
         'valider' => ['Acceptées', 'success', 'check2-circle'],
         'refuser' => ['Refusées', 'danger', 'x-circle'],
     ];
-    $roles = ['etudiant' => 'Étudiants', 'entreprise' => 'Entreprises', 'enseignant' => 'Enseignants', 'admin' => 'Administrateurs'];
+    $roles = ['etudiant' => 'Étudiants', 'entreprise' => 'Entreprises', 'admin' => 'Administrateurs'];
     $maxRole = max(1, $parRole->max() ?? 1);
     $totalCand = max(1, $candidaturesCount);
 @endphp

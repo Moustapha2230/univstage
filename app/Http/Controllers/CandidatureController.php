@@ -32,7 +32,7 @@ class CandidatureController extends Controller
             ->exists();
 
         if ($dejaPostule) {
-            return back()->with('error', 'Vous avez déjà postulé à cette offre.');
+            return back()->with('error', __('Vous avez déjà postulé à cette offre.'));
         }
 
         $candidature = new Candidature();
@@ -55,13 +55,14 @@ class CandidatureController extends Controller
         $offre = Offre::with('entreprise')->find($request->offre_id);
         $offre->entreprise?->notify(new Alerte(
             'Nouvelle candidature',
-            Auth::user()->name . ' a postulé à « ' . $offre->titre . ' ».',
+            ':nom a postulé à « :offre ».',
             route('entreprise.candidatures'),
             'person-plus',
-            'primary'
+            'primary',
+            ['nom' => Auth::user()->name, 'offre' => $offre->titre]
         ));
 
-        return redirect()->route('etudiant.candidatures')->with('success', 'Votre candidature a été envoyée.');
+        return redirect()->route('etudiant.candidatures')->with('success', __('Votre candidature a été envoyée.'));
     }
 
     // Afficher les candidatures de l’étudiant connecté

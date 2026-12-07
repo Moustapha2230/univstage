@@ -8,7 +8,6 @@ use App\Http\Controllers\MessageController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\EtudiantController;
 use App\Http\Controllers\EntrepriseController;
-use App\Http\Controllers\EnseignantController;
 use App\Http\Controllers\EntreprisePubliqueController;
 use App\Http\Controllers\FavoriController;
 use App\Http\Controllers\NotificationController;
@@ -17,6 +16,12 @@ use App\Http\Controllers\Auth\InscriptionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+
+// Choix de la langue (français / arabe), mémorisé un an
+Route::get('/langue/{langue}', function (string $langue) {
+    abort_unless(in_array($langue, \App\Http\Middleware\DefinirLangue::LANGUES, true), 404);
+    return redirect()->back(fallback: route('accueil'))->withCookie(cookie()->forever('langue', $langue));
+})->name('langue');
 
 // Page d'accueil
 Route::get('/', [AccueilController::class, 'index'])->name('accueil');
@@ -78,11 +83,6 @@ Route::post('/admin/logout', function () {
     return redirect()->route('admin.login');
 })->name('admin.logout');
 
-
-
-
-
-
 // Espace Étudiant
 Route::middleware(['auth', 'role:etudiant'])->prefix('etudiant')->name('etudiant.')->group(function () {
     Route::get('/offres/{id}', [OffreController::class, 'show'])->name('offres.show');
@@ -95,12 +95,6 @@ Route::middleware(['auth', 'role:etudiant'])->prefix('etudiant')->name('etudiant
     Route::get('/mes-candidatures', [CandidatureController::class, 'mesCandidatures'])->name('candidatures');
     Route::delete('/candidatures/{id}', [EtudiantController::class, 'supprimerCandidature'])->name('candidature.retirer');
 
-    // Pour soumettre un rapport PDF
-    Route::get('/rapport', [EtudiantController::class, 'formRapport'])->name('rapport');
-    Route::post('/rapport', [EtudiantController::class, 'enregistrerRapport'])->name('rapport.envoyer');
-
-    // 🔥 Cette route permet à l'étudiant de voir ses rapports notés
-    Route::get('/mes-rapports', [EtudiantController::class, 'mesRapports'])->name('rapports');
 
     // Profil
     Route::get('/profil/edit', [EtudiantController::class, 'editProfil'])->name('profil.edit');
@@ -148,22 +142,10 @@ Route::middleware(['auth', 'role:entreprise'])->prefix('entreprise')->name('entr
 
 
 
-// Espace Enseignant (réservé aux enseignants)
-Route::middleware(['auth', 'role:enseignant'])->prefix('enseignant')->name('enseignant.')->group(function () {
-    Route::get('rapports', [EnseignantController::class, 'index'])->name('rapports.index');
-    Route::get('rapports/{id}/telecharger', [EnseignantController::class, 'telecharger'])->name('rapports.telecharger');
-    Route::post('rapports/{id}/noter', [EnseignantController::class, 'noter'])->name('rapports.noter');
-
-    Route::get('profil', [EnseignantController::class, 'profil'])->name('profil');
-    Route::get('profil/edit', [EnseignantController::class, 'editProfil'])->name('profil.edit');
-    Route::put('profil', [EnseignantController::class, 'updateProfil'])->name('profil.update');
-});
-
-// Fichiers privés (CV, rapports) : accès contrôlé
+// Fichiers privés (CV) : accès contrôlé
 Route::middleware(['auth'])->prefix('fichiers')->name('fichiers.')->group(function () {
     Route::get('candidature/{id}/cv', [FichierController::class, 'cvCandidature'])->name('cv_candidature');
     Route::get('etudiant/{id}/cv', [FichierController::class, 'cvProfil'])->name('cv_profil');
-    Route::get('rapport/{id}', [FichierController::class, 'rapport'])->name('rapport');
 });
 
 

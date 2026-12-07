@@ -368,3 +368,23 @@ h1, h2, h3, h4, h5, h6, .font-display {
 .badge-dot { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--us-primary); color: #fff; font-size: .72rem; font-weight: 700; display: inline-grid; place-items: center; }
 [data-bs-theme="dark"] .badge-dot { color: #0b1020; }
 .conv-item.unread .fw-semibold { font-weight: 800 !important; }
+
+/* ---------- WhatsApp ---------- */
+.btn-whatsapp { --bs-btn-color: #fff; --bs-btn-bg: #25d366; --bs-btn-border-color: #25d366; --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #1ebe5b; --bs-btn-hover-border-color: #1ebe5b; --bs-btn-active-bg: #19a84f; --bs-btn-active-color: #fff; font-weight: 600; }
+
+/* ---------- Arabe (droite à gauche) ---------- */
+[dir="rtl"] { --bs-body-font-family: "Tajawal", system-ui, "Segoe UI", Tahoma, sans-serif; }
+[dir="rtl"] body, [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] h4, [dir="rtl"] h5, [dir="rtl"] h6,
+[dir="rtl"] .us-brand, [dir="rtl"] .stat-number, [dir="rtl"] .stat-tile .value, [dir="rtl"] .section-title { font-family: "Tajawal", system-ui, sans-serif; letter-spacing: 0; }
+[dir="rtl"] .eyebrow, [dir="rtl"] .section-kicker, [dir="rtl"] .text-uppercase { letter-spacing: 0 !important; }
+[dir="rtl"] .input-icon > i { left: auto; right: .9rem; }
+[dir="rtl"] .input-icon > .form-control, [dir="rtl"] .input-icon > .form-select { padding-left: .75rem; padding-right: 2.5rem; }
+[dir="rtl"] .notif-badge { right: auto; left: 4px; }
+[dir="rtl"] .bubble.me { border-bottom-right-radius: 18px; border-bottom-left-radius: 6px; margin-left: 0; margin-right: auto; }
+[dir="rtl"] .bubble.them { border-bottom-left-radius: 18px; border-bottom-right-radius: 6px; }
+[dir="rtl"] .toast-stack { right: auto; left: 1.25rem; }
+[dir="rtl"] .cta-band::before { right: auto; left: -120px; }
+[dir="rtl"] .bi-arrow-right, [dir="rtl"] .bi-arrow-left, [dir="rtl"] .bi-chevron-right, [dir="rtl"] .bi-chevron-left, [dir="rtl"] .bi-send, [dir="rtl"] .bi-box-arrow-right { display: inline-block; transform: scaleX(-1); }
+[dir="rtl"] input[type="email"] { direction: ltr; text-align: right; }
+[dir="rtl"] input[type="tel"] { direction: ltr; text-align: left; }
+.lang-switch { font-weight: 700; min-width: 2.4rem; }

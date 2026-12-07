@@ -22,7 +22,8 @@ class AdminController extends Controller
     $parStatut = Candidature::selectRaw('statut, count(*) as total')->groupBy('statut')->pluck('total', 'statut');
     $parRole = Utilisateur::selectRaw('role, count(*) as total')->groupBy('role')->pluck('total', 'role');
     $dernieresOffres = Offre::with('entreprise')->withCount('candidatures')->latest()->take(5)->get();
-    $tauxInsertion = Utilisateur::where('insertion_professionnelle', true)->count();
+    // Étudiants ayant au moins une candidature acceptée (stage trouvé)
+    $tauxInsertion = Candidature::where('statut', 'valider')->distinct()->count('etudiant_id');
 
     return view('admin.dashboard', compact(
         'usersCount',
@@ -56,22 +57,16 @@ class AdminController extends Controller
             ? $utilisateur->offres()->withCount('candidatures')->latest()->get() : collect();
         $candidatures = $utilisateur->role === 'etudiant'
             ? $utilisateur->candidatures()->with('offre.entreprise')->latest()->get() : collect();
-        $rapports = match ($utilisateur->role) {
-            'etudiant' => \App\Models\Rapport::where('etudiant_id', $utilisateur->id)->latest()->get(),
-            'enseignant' => \App\Models\Rapport::with('etudiant')->where('enseignant_email', $utilisateur->email)->latest()->get(),
-            default => collect(),
-        };
-
-        return view('admin.utilisateurs.show', compact('utilisateur', 'offres', 'candidatures', 'rapports'));
+        return view('admin.utilisateurs.show', compact('utilisateur', 'offres', 'candidatures'));
     }
 
     public function exportUtilisateurs(Request $request)
     {
         $lignes = $this->requeteUtilisateurs($request)->orderBy('role')->orderBy('nom')->get()
             ->map(fn ($u) => [$u->id, $u->nom, $u->prenom, $u->email, $u->role,
-                $u->specialite ?? $u->domaine_travail, $u->etablissement ?? $u->adresse, $u->created_at?->format('d/m/Y')]);
+                $u->specialite ?? $u->domaine_travail, $u->adresse, $u->created_at?->format('d/m/Y')]);
 
-        return $this->csv('utilisateurs', ['ID', 'Nom', 'Prénom', 'Email', 'Rôle', 'Spécialité / domaine', 'Établissement / adresse', 'Inscription'], $lignes);
+        return $this->csv('utilisateurs', ['ID', 'Nom', 'Prénom', 'Email', 'Rôle', 'Spécialité / domaine', 'Adresse', 'Inscription'], $lignes);
     }
 
     private function requeteUtilisateurs(Request $request)
@@ -161,11 +156,10 @@ class AdminController extends Controller
         'prenom' => 'nullable|string|max:255',
         'email' => 'required|email|unique:utilisateurs,email',
         'password' => 'required|confirmed|min:6',
-        'role' => 'required|in:etudiant,enseignant,entreprise',
+        'role' => 'required|in:etudiant,entreprise',
 
         'niveau_etudes' => 'nullable|string',
         'specialite' => 'nullable|string',
-        'etablissement' => 'nullable|string',
         'domaine_travail' => 'nullable|string',
         'adresse' => 'nullable|string',
     ]);
@@ -179,11 +173,6 @@ class AdminController extends Controller
 
     if ($validated['role'] === 'etudiant') {
         $utilisateur->niveau_etude = $validated['niveau_etudes'] ?? null;
-        $utilisateur->specialite = $validated['specialite'] ?? null;
-        $utilisateur->etablissement = $validated['etablissement'] ?? null;
-    }
-
-    if ($validated['role'] === 'enseignant') {
         $utilisateur->specialite = $validated['specialite'] ?? null;
     }
 
@@ -213,7 +202,7 @@ class AdminController extends Controller
             'nom' => 'required|string|max:255',
             'prenom' => 'required|string|max:255',
             'email' => 'required|email|unique:utilisateurs,email,' . $id,
-            'role' => 'required|in:etudiant,entreprise,enseignant,admin',
+            'role' => 'required|in:etudiant,entreprise,admin',
         ]);
 
         $utilisateur->update([
@@ -256,8 +245,8 @@ class AdminController extends Controller
         $nbCandidatures = \App\Models\Candidature::count();
         $nbStagesValidés = \App\Models\Candidature::where('statut', 'valider')->count();
 
-        // Calcul du nombre d'étudiants insérés professionnellement
-        $nbInsertion = \App\Models\Utilisateur::where('insertion_professionnelle', true)->count();
+        // Étudiants ayant trouvé un stage (au moins une candidature acceptée)
+        $nbInsertion = \App\Models\Candidature::where('statut', 'valider')->distinct()->count('etudiant_id');
 
         // Total d'étudiants (tu peux aussi filtrer par role = etudiant)
         $nbEtudiants = \App\Models\Utilisateur::where('role', 'etudiant')->count();
@@ -271,16 +260,6 @@ class AdminController extends Controller
     }
 
 
-
-private function calculerTauxInsertion()
-{
-    $nbTotal = \App\Models\Candidature::count();
-    $nbValides = \App\Models\Candidature::where('statut', 'valide')->count();
-
-    if ($nbTotal === 0) return 0;
-
-    return round(($nbValides / $nbTotal) * 100, 2);
-}
 
 }
 

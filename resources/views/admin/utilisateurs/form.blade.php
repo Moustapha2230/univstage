@@ -6,8 +6,8 @@
     <div class="col-12">
         <label class="form-label">Rôle</label>
         <div class="row g-2">
-            @foreach (['etudiant' => ['mortarboard', 'Étudiant'], 'entreprise' => ['buildings', 'Entreprise'], 'enseignant' => ['person-workspace', 'Enseignant']] as $valeur => [$icone, $libelle])
-                <div class="col-4 role-option">
+            @foreach (['etudiant' => ['mortarboard', 'Étudiant'], 'entreprise' => ['buildings', 'Entreprise']] as $valeur => [$icone, $libelle])
+                <div class="col-6 role-option">
                     <input type="radio" name="role" id="role-{{ $valeur }}" value="{{ $valeur }}" @checked($role === $valeur) required>
                     <label for="role-{{ $valeur }}"><i class="bi bi-{{ $icone }}"></i>{{ $libelle }}</label>
                 </div>
@@ -38,13 +38,9 @@
 
         <div class="col-12 champs-role" data-role="etudiant">
             <div class="row g-3">
-                <div class="col-md-4"><label class="form-label">Niveau d'études</label><input type="text" name="niveau_etudes" class="form-control" value="{{ old('niveau_etudes') }}"></div>
-                <div class="col-md-4"><label class="form-label">Spécialité</label><input type="text" name="specialite" class="form-control" value="{{ old('specialite') }}"></div>
-                <div class="col-md-4"><label class="form-label">Établissement</label><input type="text" name="etablissement" class="form-control" value="{{ old('etablissement') }}"></div>
+                <div class="col-md-6"><label class="form-label">Niveau d'études</label><input type="text" name="niveau_etudes" class="form-control" value="{{ old('niveau_etudes') }}"></div>
+                <div class="col-md-6"><label class="form-label">Spécialité</label><input type="text" name="specialite" class="form-control" value="{{ old('specialite') }}"></div>
             </div>
-        </div>
-        <div class="col-12 champs-role" data-role="enseignant">
-            <label class="form-label">Spécialité</label><input type="text" name="specialite" class="form-control" value="{{ old('specialite') }}">
         </div>
         <div class="col-12 champs-role" data-role="entreprise">
             <div class="row g-3">

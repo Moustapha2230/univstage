@@ -15,7 +15,6 @@ class HomeController extends Controller
         return match (auth()->user()->role) {
             'etudiant' => redirect()->route('etudiant.trouver_stage'),
             'entreprise' => redirect()->route('entreprise.offres.index'),
-            'enseignant' => redirect()->route('enseignant.rapports.index'),
             'admin' => redirect()->route('admin.dashboard'),
             default => redirect()->route('accueil'),
         };

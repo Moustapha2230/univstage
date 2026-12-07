@@ -19,9 +19,9 @@ class FavoriController extends Controller
         $ajoute = count($resultat['attached']) > 0;
 
         if (request()->wantsJson()) {
-            return response()->json(['favori' => $ajoute]);
+            return response()->json(['favori' => $ajoute, 'titre' => $ajoute ? __('Retirer des favoris') : __('Ajouter aux favoris')]);
         }
 
-        return back()->with('success', $ajoute ? 'Offre ajoutée à vos favoris.' : 'Offre retirée de vos favoris.');
+        return back()->with('success', $ajoute ? __('Offre ajoutée à vos favoris.') : __('Offre retirée de vos favoris.'));
     }
 }

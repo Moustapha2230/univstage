@@ -39,7 +39,7 @@
             if (!res.ok) throw new Error();
             const data = await res.json();
             btn.classList.toggle('active', data.favori);
-            btn.title = data.favori ? 'Retirer des favoris' : 'Ajouter aux favoris';
+            btn.title = data.titre || (data.favori ? 'Retirer des favoris' : 'Ajouter aux favoris');
             if (!data.favori && form.dataset.favori === 'remove') {
                 form.closest('[data-favori-card]')?.remove();
             }

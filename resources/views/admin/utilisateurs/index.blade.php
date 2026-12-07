@@ -4,8 +4,8 @@
 
 @section('content')
 @php
-    $couleurs = ['etudiant' => 'primary', 'entreprise' => 'info', 'enseignant' => 'warning', 'admin' => 'danger'];
-    $onglets = ['' => 'Tous', 'etudiant' => 'Étudiants', 'entreprise' => 'Entreprises', 'enseignant' => 'Enseignants'];
+    $couleurs = ['etudiant' => 'primary', 'entreprise' => 'info', 'admin' => 'danger'];
+    $onglets = ['' => 'Tous', 'etudiant' => 'Étudiants', 'entreprise' => 'Entreprises'];
 @endphp
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
     <div>

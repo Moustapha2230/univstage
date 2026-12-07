@@ -42,7 +42,7 @@ class RouteServiceProvider extends ServiceProvider
             return route('admin.dashboard');
         }
 
-        return route('accueil'); // Étudiant, entreprise, enseignant
+        return route('accueil'); // Étudiant, entreprise
     }
 }
 

@@ -24,6 +24,6 @@ class NotificationController extends Controller
     {
         auth()->user()->unreadNotifications->markAsRead();
 
-        return back()->with('success', 'Toutes les notifications sont marquées comme lues.');
+        return back()->with('success', __('Toutes les notifications sont marquées comme lues.'));
     }
 }

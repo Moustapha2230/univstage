@@ -20,12 +20,12 @@ class InscriptionController extends Controller
             'prenom' => 'required|string',
             'email' => 'required|email|unique:utilisateurs',
             'password' => 'required|string|confirmed',
-            'role' => 'required|in:etudiant,enseignant,entreprise',
+            'role' => 'required|in:etudiant,entreprise',
             'niveau_etude' => 'nullable|string',
             'specialite' => 'nullable|string',
-            'etablissement' => 'nullable|string',
             'domaine_travail' => 'nullable|string',
             'adresse' => 'nullable|string',
+            'telephone' => self::REGLE_TELEPHONE,
         ]);
 
         $data['password'] = Hash::make($data['password']);
@@ -37,8 +37,6 @@ class InscriptionController extends Controller
         switch ($user->role) {
             case 'etudiant':
                 return redirect()->route('etudiant.profil');
-            case 'enseignant':
-                return redirect()->route('enseignant.rapports.index');
             case 'entreprise':
                 return redirect()->route('entreprise.offres.index');
             default:

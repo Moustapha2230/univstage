@@ -5,14 +5,14 @@ namespace Database\Seeders;
 use App\Models\Candidature;
 use App\Models\Message;
 use App\Models\Offre;
-use App\Models\Rapport;
 use App\Models\Utilisateur;
 use App\Notifications\Alerte;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
 /**
- * Données de démonstration (entreprises et noms fictifs).
+ * Données de démonstration, situées en Mauritanie.
+ * Entreprises, personnes et numéros sont fictifs (numéros en 2x 00 00 xx).
  * Lancer avec : php artisan db:seed --class=DemoSeeder
  * Tous les comptes ont le mot de passe « password ».
  */
@@ -23,14 +23,14 @@ class DemoSeeder extends Seeder
         $mdp = Hash::make('password');
 
         $entreprises = collect([
-            ['NovaTech Solutions', 'Informatique', 'Sfax'],
-            ['Atlas Data Lab', 'IA & Data Science', 'Tunis'],
-            ['Médina Marketing', 'Marketing', 'Sousse'],
-            ['BatiSud Ingénierie', 'Génie Civil', 'Sfax'],
-            ['Kairos Finance', 'Finance', 'Tunis'],
-            ['Pixel & Co Studio', 'Design', 'Monastir'],
-            ['TransLog Express', 'Logistique', 'Gabès'],
-            ['ElecPro Systems', 'Électronique', 'Bizerte'],
+            ['Chinguetti Digital', 'Informatique', 'Nouakchott'],
+            ['Sahel Data Lab', 'IA & Data Science', 'Nouakchott'],
+            ['Atlantique Com & Marketing', 'Marketing', 'Nouakchott'],
+            ['Dunes BTP Ingénierie', 'Génie Civil', 'Nouadhibou'],
+            ['Oasis Finance Conseil', 'Finance', 'Nouakchott'],
+            ['Adrar Design Studio', 'Design', 'Atar'],
+            ['TransSahel Logistique', 'Logistique', 'Nouadhibou'],
+            ['Tiris Électronique', 'Électronique', 'Zouérate'],
         ])->map(fn ($e, $i) => Utilisateur::create([
             'nom' => $e[0],
             'prenom' => 'Service RH',
@@ -39,25 +39,27 @@ class DemoSeeder extends Seeder
             'role' => 'entreprise',
             'domaine_travail' => $e[1],
             'adresse' => $e[2],
+            'telephone' => '2' . ($i + 1) . '0000' . str_pad($i + 1, 2, '0', STR_PAD_LEFT),
         ]));
 
-        $enseignant = Utilisateur::create([
-            'nom' => 'Ben Salah', 'prenom' => 'Karim', 'email' => 'enseignant@demo.test',
-            'password' => $mdp, 'role' => 'enseignant', 'specialite' => 'Génie logiciel',
+        Utilisateur::create([
+            'nom' => 'Admin', 'prenom' => 'Super', 'email' => 'admin@demo.test',
+            'password' => $mdp, 'role' => 'admin',
         ]);
 
         $etudiants = collect([
-            ['Trabelsi', 'Amine', 'Informatique'],
-            ['Haddad', 'Sarra', 'IA & Data Science'],
-            ['Mansour', 'Youssef', 'Finance'],
-            ['Chaabane', 'Ines', 'Marketing'],
-            ['Gharbi', 'Omar', 'Génie Civil'],
+            ['Ould Ahmed', 'Mohamed Lemine', 'Informatique'],
+            ['Mint Sidi', 'Aïchetou', 'IA & Data Science'],
+            ['Ould Cheikh', 'Sidi Mohamed', 'Finance'],
+            ['Mint Mohamed', 'Mariem', 'Marketing'],
+            ['Ba', 'Oumar', 'Génie Civil'],
         ])->map(fn ($e, $i) => Utilisateur::create([
             'nom' => $e[0], 'prenom' => $e[1],
             'email' => $i === 0 ? 'etudiant@demo.test' : 'etudiant' . ($i + 1) . '@demo.test',
             'password' => $mdp, 'role' => 'etudiant',
             'niveau_etude' => ['Licence 3', 'Master 1', 'Cycle ingénieur 2'][$i % 3],
-            'specialite' => $e[2], 'etablissement' => 'Université de Sfax',
+            'specialite' => $e[2],
+            'telephone' => $i === 0 ? '30000011' : null,
         ]));
 
         $catalogue = [
@@ -67,8 +69,8 @@ class DemoSeeder extends Seeder
             'Génie Civil' => ['Assistant conducteur de travaux', 'Stage bureau d\'études béton armé'],
             'Finance' => ['Analyste financier', 'Stage audit et contrôle de gestion'],
             'Design' => ['UI/UX Designer', 'Graphiste motion design'],
-            'Logistique' => ['Assistant supply chain', 'Stage optimisation des tournées'],
-            'Électronique' => ['Ingénieur systèmes embarqués', 'Stage IoT et capteurs'],
+            'Logistique' => ['Assistant logistique portuaire', 'Stage optimisation des tournées'],
+            'Électronique' => ['Technicien maintenance électronique (mines)', 'Stage IoT et capteurs'],
         ];
 
         $offres = collect();
@@ -90,7 +92,7 @@ class DemoSeeder extends Seeder
             }
         }
 
-        // Quelques candidatures, favoris, messages et rapports pour l'étudiant de démo.
+        // Quelques candidatures, favoris, messages pour l'étudiant de démo.
         $etudiant = $etudiants->first();
         $statuts = ['en attente', 'entretien', 'valider', 'refuser'];
         foreach ($offres->take(4) as $i => $offre) {
@@ -110,19 +112,13 @@ class DemoSeeder extends Seeder
         $etudiant->favoris()->attach($offres->slice(4, 3)->pluck('id'));
 
         Message::create(['expediteur_id' => $entreprises[0]->id, 'destinataire_id' => $etudiant->id,
-            'contenu' => 'Bonjour Amine, votre profil nous intéresse. Êtes-vous disponible pour un entretien jeudi ?']);
+            'contenu' => 'Bonjour Mohamed Lemine, votre profil nous intéresse. Êtes-vous disponible pour un entretien jeudi ?']);
         Message::create(['expediteur_id' => $etudiant->id, 'destinataire_id' => $entreprises[0]->id,
             'contenu' => 'Bonjour, merci beaucoup ! Oui, jeudi me convient parfaitement.']);
 
-        Rapport::create(['etudiant_id' => $etudiant->id, 'enseignant_id' => $enseignant->id,
-            'enseignant_email' => $enseignant->email, 'fichier' => 'rapports/demo.pdf',
-            'note' => 16, 'commentaire' => 'Très bon travail, analyse claire.']);
-        Rapport::create(['etudiant_id' => $etudiants[1]->id, 'enseignant_id' => $enseignant->id,
-            'enseignant_email' => $enseignant->email, 'fichier' => 'rapports/demo.pdf']);
-
-        $etudiant->notify(new Alerte('Entretien demandé', 'NovaTech Solutions souhaite vous rencontrer.',
-            route('etudiant.candidatures'), 'calendar-event', 'warning'));
-        $etudiant->notify(new Alerte('Rapport noté', 'Votre rapport a reçu la note de 16/20.',
-            route('etudiant.rapports'), 'award', 'success'));
+        $etudiant->notify(new Alerte('Entretien demandé', ':nom souhaite vous rencontrer.',
+            route('etudiant.candidatures'), 'calendar-event', 'warning', ['nom' => 'Chinguetti Digital']));
+        $etudiant->notify(new Alerte('Candidature acceptée 🎉', 'Félicitations, une entreprise a accepté votre candidature.',
+            route('etudiant.candidatures'), 'check-circle', 'success'));
     }
 }

@@ -17,6 +17,9 @@ class Controller extends BaseController
     /** Règle de validation commune pour la photo de profil / le logo. */
     protected const REGLE_PHOTO = 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048';
 
+    /** Numéro mauritanien : 8 chiffres commençant par 2, 3 ou 4, avec ou sans +222. */
+    public const REGLE_TELEPHONE = ['nullable', 'regex:/^(?:(?:\+|00)?222)?[\s.-]*[234](?:[\s.-]*\d){7}$/'];
+
     /** Enregistre (ou supprime) la photo de profil envoyée dans le formulaire. */
     protected function enregistrerPhoto(Request $request, Utilisateur $utilisateur): void
     {

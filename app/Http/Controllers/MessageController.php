@@ -57,7 +57,7 @@ public function envoyerDepuisNouveau(Request $request)
 
     $this->notifier($destinataire);
 
-    return redirect()->route('messagerie.index')->with('success', 'Message envoyé avec succès.');
+    return redirect()->route('messagerie.index')->with('success', __('Message envoyé avec succès.'));
 }
 
 
@@ -96,17 +96,18 @@ public function envoyer(Request $request, $id)
 
     $this->notifier($destinataire);
 
-    return redirect()->back()->with('success', 'Message envoyé');
+    return redirect()->back()->with('success', __('Message envoyé'));
 }
 
 private function notifier(Utilisateur $destinataire): void
 {
     $destinataire->notify(new Alerte(
         'Nouveau message',
-        auth()->user()->nom_affiche . ' vous a écrit.',
+        ':nom vous a écrit.',
         route('messagerie.conversation', auth()->id()),
         'chat-dots',
-        'primary'
+        'primary',
+        ['nom' => auth()->user()->nom_affiche]
     ));
 }
 }

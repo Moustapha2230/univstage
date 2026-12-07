@@ -25,6 +25,12 @@ class Offre extends Model
         'Génie Civil', 'Électronique', 'IA & Data Science',
     ];
 
+    /** Principales villes de Mauritanie, proposées dans les formulaires. */
+    public const VILLES = [
+        'Nouakchott', 'Nouadhibou', 'Rosso', 'Kiffa', 'Zouérate', 'Kaédi',
+        'Atar', 'Sélibaby', 'Néma', 'Aleg', 'Akjoujt', 'Tidjikja', 'Ayoun el-Atrouss', 'Boutilimit',
+    ];
+
     public const DUREES = [
         'courte' => 'Moins de 2 mois',
         'moyenne' => '2 à 4 mois',

@@ -13,44 +13,44 @@
             </button>
             <form method="GET" action="{{ $action }}" id="panneauFiltres" class="surface p-4 filters collapse d-lg-block">
                 <div class="filter-group">
-                    <div class="filter-title">Mot-clé</div>
+                    <div class="filter-title">{{ __('Mot-clé') }}</div>
                     <div class="input-icon">
                         <i class="bi bi-search"></i>
-                        <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Titre, entreprise…">
+                        <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="{{ __('Titre, entreprise…') }}">
                     </div>
                 </div>
                 <div class="filter-group">
-                    <div class="filter-title">Spécialité</div>
+                    <div class="filter-title">{{ __('Spécialité') }}</div>
                     <select name="specialite" class="form-select">
-                        <option value="">Toutes</option>
+                        <option value="">{{ __('Toutes') }}</option>
                         @foreach ($specialites as $spec)
-                            <option value="{{ $spec }}" @selected(request('specialite') == $spec)>{{ $spec }}</option>
+                            <option value="{{ $spec }}" @selected(request('specialite') == $spec)>{{ __($spec) }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="filter-group">
-                    <div class="filter-title">Ville</div>
+                    <div class="filter-title">{{ __('Ville') }}</div>
                     <select name="lieu" class="form-select">
-                        <option value="">Toutes</option>
+                        <option value="">{{ __('Toutes') }}</option>
                         @foreach ($lieux as $lieu)
-                            <option value="{{ $lieu }}" @selected(request('lieu') == $lieu)>{{ $lieu }}</option>
+                            <option value="{{ $lieu }}" @selected(request('lieu') == $lieu)>{{ __($lieu) }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="filter-group">
-                    <div class="filter-title">Durée</div>
+                    <div class="filter-title">{{ __('Durée') }}</div>
                     <input class="pill-radio" type="radio" name="duree" id="duree-toutes" value="" @checked(!request('duree'))>
-                    <label class="pill-label" for="duree-toutes">Toutes</label>
+                    <label class="pill-label" for="duree-toutes">{{ __('Toutes') }}</label>
                     @foreach (\App\Models\Offre::DUREES as $cle => $libelle)
                         <input class="pill-radio" type="radio" name="duree" id="duree-{{ $cle }}" value="{{ $cle }}" @checked(request('duree') === $cle)>
-                        <label class="pill-label" for="duree-{{ $cle }}">{{ $libelle }}</label>
+                        <label class="pill-label" for="duree-{{ $cle }}">{{ __($libelle) }}</label>
                     @endforeach
                 </div>
                 <input type="hidden" name="tri" value="{{ request('tri') }}">
                 <div class="filter-group d-grid gap-2">
-                    <button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-1"></i>Appliquer</button>
+                    <button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-1"></i>{{ __('Appliquer') }}</button>
                     @if ($filtresActifs)
-                        <a href="{{ $action }}" class="btn btn-ghost">Réinitialiser</a>
+                        <a href="{{ $action }}" class="btn btn-ghost">{{ __('Réinitialiser') }}</a>
                     @endif
                 </div>
             </form>
@@ -60,14 +60,14 @@
         <div class="col-lg-9">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div class="text-muted">
-                    <strong class="text-body">{{ $offres->total() }}</strong> offre{{ $offres->total() > 1 ? 's' : '' }} trouvée{{ $offres->total() > 1 ? 's' : '' }}
+                    {!! trans_choice(':count offre trouvée|:count offres trouvées', $offres->total(), ['count' => '<strong class="text-body">' . $offres->total() . '</strong>']) !!}
                     @if (request('q')) pour « <strong class="text-body">{{ request('q') }}</strong> »@endif
                 </div>
                 <div class="dropdown">
-                    <button class="btn btn-ghost btn-sm" data-bs-toggle="dropdown"><i class="bi bi-sort-down me-1"></i>{{ request('tri') === 'debut' ? 'Début le plus proche' : 'Plus récentes' }}</button>
+                    <button class="btn btn-ghost btn-sm" data-bs-toggle="dropdown"><i class="bi bi-sort-down me-1"></i>{{ request('tri') === 'debut' ? __('Début le plus proche') : __('Plus récentes') }}</button>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="{{ request()->fullUrlWithQuery(['tri' => null, 'page' => null]) }}">Plus récentes</a></li>
-                        <li><a class="dropdown-item" href="{{ request()->fullUrlWithQuery(['tri' => 'debut', 'page' => null]) }}">Début le plus proche</a></li>
+                        <li><a class="dropdown-item" href="{{ request()->fullUrlWithQuery(['tri' => null, 'page' => null]) }}">{{ __('Plus récentes') }}</a></li>
+                        <li><a class="dropdown-item" href="{{ request()->fullUrlWithQuery(['tri' => 'debut', 'page' => null]) }}">{{ __('Début le plus proche') }}</a></li>
                     </ul>
                 </div>
             </div>
@@ -77,7 +77,7 @@
                     @foreach (['q' => 'search', 'specialite' => 'bookmark', 'lieu' => 'geo-alt', 'duree' => 'hourglass-split'] as $cle => $icone)
                         @if (request($cle))
                             <a href="{{ request()->fullUrlWithQuery([$cle => null, 'page' => null]) }}" class="chip chip-primary text-decoration-none">
-                                <i class="bi bi-{{ $icone }}"></i>{{ $cle === 'duree' ? (\App\Models\Offre::DUREES[request('duree')] ?? '') : request($cle) }}<i class="bi bi-x-lg ms-1"></i>
+                                <i class="bi bi-{{ $icone }}"></i>{{ $cle === 'duree' ? __(\App\Models\Offre::DUREES[request('duree')] ?? '') : __(request($cle)) }}<i class="bi bi-x-lg ms-1"></i>
                             </a>
                         @endif
                     @endforeach
@@ -85,8 +85,8 @@
             @endif
 
             @if ($offres->isEmpty())
-                <x-empty icone="search" titre="Aucune offre ne correspond" texte="Essayez d'élargir votre recherche ou de retirer un filtre.">
-                    <a href="{{ $action }}" class="btn btn-soft">Voir toutes les offres</a>
+                <x-empty icone="search" :titre="__('Aucune offre ne correspond')" :texte="__('Essayez d\'élargir votre recherche ou de retirer un filtre.')">
+                    <a href="{{ $action }}" class="btn btn-soft">{{ __('Voir toutes les offres') }}</a>
                 </x-empty>
             @else
                 <div class="row g-4">

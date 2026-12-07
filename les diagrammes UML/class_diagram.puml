@@ -3,81 +3,69 @@
 class Utilisateur {
     +id: int
     +nom: string
+    +prenom: string
     +email: string
     +motDePasse: string
+    +photo: ?string
 }
 
 class Etudiant {
-    +candidatures: array
-    +rapports: array
+    +niveauEtude: ?string
+    +specialite: ?string
+    +cv: ?string
 }
 
 class Entreprise {
-    +offres: array
-}
-
-class Enseignant {
-    +corrigerRapport(rapport: Rapport): void
-    +noterRapport(rapport: Rapport, note: float): void
-}
-
-class Administrateur {
-    +gérerUtilisateurs(): void
-    +accéderStatistiques(): array
+    +domaineTravail: ?string
+    +adresse: ?string
 }
 
 class Offre {
     +id: int
     +titre: string
     +description: string
-    +entreprise: Entreprise
-    +candidatures: array
+    +specialite: ?string
+    +lieu: string
+    +dateDebut: date
+    +dateFin: date
 }
 
 class Candidature {
     +id: int
-    +étudiant: Etudiant
-    +offre: Offre
+    +lettreMotivation: string
+    +cv: string
     +statut: StatutCandidature
 }
 
 enum StatutCandidature {
     EN_ATTENTE = "En attente"
+    ENTRETIEN = "Entretien"
     ACCEPTEE = "Acceptée"
     REFUSEE = "Refusée"
 }
 
-class Rapport {
+class Message {
     +id: int
-    +étudiant: Etudiant
-    +fichier: string // Chemin du fichier PDF
-    +note: ?float
-    +commentaire: ?string
+    +contenu: string
+    +luLe: ?datetime
 }
 
-class Messagerie {
-    +id: int
-    +expéditeur: Utilisateur
-    +destinataire: Utilisateur
-    +contenu: string
+class Notification {
+    +titre: string
+    +message: string
+    +luLe: ?datetime
 }
 
 Utilisateur <|-- Etudiant
 Utilisateur <|-- Entreprise
-Utilisateur <|-- Enseignant
-Utilisateur <|-- Administrateur
 
-Entreprise "1" -- "*" Offre : propose
+Entreprise "1" -- "*" Offre : publie
 Offre "1" -- "*" Candidature : reçoit
 Etudiant "1" -- "*" Candidature : postule
-Candidature "1" -- "1" Offre : concerne
-Etudiant "1" -- "*" Rapport : soumet
-Enseignant "1" -- "*" Rapport : corrige
-Rapport "1" -- "1" Etudiant : appartient
-Messagerie "*" -- "1" Utilisateur : envoie
-Messagerie "*" -- "1" Utilisateur : reçoit
+Candidature --> StatutCandidature
+Etudiant "*" -- "*" Offre : favoris
+Message "*" -- "1" Utilisateur : expéditeur
+Message "*" -- "1" Utilisateur : destinataire
+Utilisateur "1" -- "*" Notification : reçoit
 
 @enduml
-
-
-
