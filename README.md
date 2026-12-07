@@ -24,6 +24,13 @@
 - Villes de Mauritanie proposées dans les formulaires (Nouakchott, Nouadhibou, Rosso, Kiffa, Zouérate…).
 - Données de démonstration situées en Mauritanie (entreprises, personnes et numéros fictifs).
 
+## Candidature sans compte et entreprises vérifiées
+
+- **Les visiteurs peuvent postuler sans créer de compte** : prénom, nom, numéro WhatsApp, email facultatif, CV et lettre. L'entreprise reçoit la candidature avec un badge « Sans compte » et répond par WhatsApp ou par email.
+- Après l'envoi, le visiteur peut créer un compte : le formulaire est pré-rempli et ses candidatures envoyées depuis ce navigateur sont rattachées automatiquement (cookie chiffré), pour suivre leur statut.
+- Anti-spam : une seule candidature par numéro et par offre, champ piège pour les robots, 20 envois maximum par adresse IP et par tranche de 10 minutes.
+- **Chaque compte entreprise doit être validé par l'administrateur** avant de pouvoir publier. Tant qu'elle n'est pas validée (ou si elle est suspendue), une entreprise et ses offres n'apparaissent pas sur le site. L'administrateur valide, refuse ou suspend les entreprises depuis son tableau de bord.
+
 ## Français et arabe
 
 - Interface disponible en **français** et en **arabe**, avec un bouton FR / ع dans la barre du haut (choix mémorisé dans un cookie).
@@ -37,7 +44,7 @@
 
 ## Stack technique
 
-- **Back-end :** Laravel 10, PHP 8.1+, architecture MVC, Eloquent ORM
+- **Back-end :** Laravel 10, PHP 8.1 à 8.5 (version fixée dans `mise.toml`), architecture MVC, Eloquent ORM
 - **Authentification :** Laravel UI, middleware de rôles (`role:etudiant`, `role:entreprise`, `isAdmin`)
 - **Front-end :** Blade et composants Blade, Bootstrap 5.3, Bootstrap Icons, design system maison (`public/css/univstage.css`), mode clair / sombre
 - **Base de données :** MySQL, migrations Laravel
@@ -59,6 +66,7 @@ php artisan key:generate
 # Renseigner DB_DATABASE, DB_USERNAME et DB_PASSWORD dans .env
 php artisan migrate
 php artisan storage:link
+php artisan univstage:admin   # crée le compte administrateur (mot de passe saisi de façon masquée)
 php artisan serve
 ```
 

@@ -127,10 +127,10 @@ public function updateMotDePasse(Request $request)
 
 public function trouverStage(Request $request)
 {
-    $specialites = Offre::whereNotNull('specialite')->distinct()->orderBy('specialite')->pluck('specialite');
-    $lieux = Offre::select('lieu')->distinct()->orderBy('lieu')->pluck('lieu');
+    $specialites = Offre::visibles()->whereNotNull('specialite')->distinct()->orderBy('specialite')->pluck('specialite');
+    $lieux = Offre::visibles()->select('lieu')->distinct()->orderBy('lieu')->pluck('lieu');
 
-    $offres = Offre::with('entreprise')
+    $offres = Offre::visibles()->with('entreprise')
         ->withCount('candidatures')
         ->filtrer($request)
         ->paginate(9)

@@ -47,6 +47,9 @@
                         <a href="#postuler" class="btn btn-primary"><i class="bi bi-send me-1"></i>{{ __('Postuler') }}</a>
                     @endunless
                 @endif
+                @if (!$moi && !$dejaPostule)
+                    <a href="#postuler" class="btn btn-primary"><i class="bi bi-send me-1"></i>{{ __('Postuler') }}</a>
+                @endif
                 @if ($estProprietaire)
                     <a href="{{ route('entreprise.offres.edit', $offre->id) }}" class="btn btn-ghost"><i class="bi bi-pencil me-1"></i>{{ __('Modifier') }}</a>
                     <a href="{{ route('entreprise.candidatures.recues', $offre->id) }}" class="btn btn-primary"><i class="bi bi-people me-1"></i>{{ __('Candidatures') }}</a>
@@ -123,16 +126,64 @@
                         </div>
                         <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-send me-2"></i>{{ __('Envoyer ma candidature') }}</button>
                     </form>
-                @elseif (!$moi)
+                @elseif (!$moi && (session('candidature_envoyee') || $dejaPostule))
                     <div class="text-center py-2">
-                        <span class="icon-box bg-soft-primary mb-3"><i class="bi bi-person-lock"></i></span>
-                        <h5>{{ __('Connectez-vous pour postuler') }}</h5>
-                        <p class="text-muted">{{ __('Créez un compte étudiant gratuit pour envoyer votre candidature et suivre son avancement.') }}</p>
-                        <div class="d-flex justify-content-center gap-2">
-                            <a href="{{ route('login') }}" class="btn btn-ghost">{{ __('Connexion') }}</a>
-                            <a href="{{ route('register') }}" class="btn btn-primary">{{ __('Créer un compte') }}</a>
+                        <span class="icon-box bg-soft-success mb-3"><i class="bi bi-check2-circle"></i></span>
+                        <h4 class="mb-2">{{ session('candidature_envoyee') ? __('Candidature envoyée !') : __('Vous avez déjà postulé à cette offre') }}</h4>
+                        <p class="text-muted mx-auto" style="max-width: 520px">{{ __('L\'entreprise a reçu votre CV et votre lettre. Elle vous contactera par WhatsApp ou par email.') }}</p>
+                        <div class="surface p-3 mx-auto text-start" style="max-width: 520px">
+                            <div class="fw-semibold mb-1"><i class="bi bi-bell me-1 text-primary"></i>{{ __('Suivez votre candidature') }}</div>
+                            <p class="small text-muted mb-3">{{ __('Créez un compte gratuit en une minute : vous verrez quand l\'entreprise accepte votre candidature ou demande un entretien. Vos candidatures envoyées depuis ce navigateur y seront ajoutées automatiquement.') }}</p>
+                            <a href="{{ route('register', ['role' => 'etudiant']) }}" class="btn btn-primary w-100">{{ __('Créer mon compte') }}</a>
                         </div>
                     </div>
+                @elseif (!$moi)
+                    <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-1">
+                        <h4 class="mb-0">{{ __('Postuler à cette offre') }}</h4>
+                        <span class="small text-muted">{{ __('Déjà inscrit ?') }} <a href="{{ route('login') }}">{{ __('Connexion') }}</a></span>
+                    </div>
+                    <p class="text-muted mb-4">{{ __('Pas besoin de compte : laissez vos coordonnées, votre CV et quelques lignes de motivation.') }}</p>
+                    <form action="{{ route('offres.postuler', $offre->id) }}" method="POST" enctype="multipart/form-data" data-loading>
+                        @csrf
+                        {{-- Piège à robots : invisible pour les humains --}}
+                        <div class="d-none" aria-hidden="true"><input type="text" name="site_web" tabindex="-1" autocomplete="off"></div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="c_prenom" class="form-label">{{ __('Prénom') }}</label>
+                                <input type="text" id="c_prenom" name="prenom" value="{{ old('prenom') }}" class="form-control @error('prenom') is-invalid @enderror" required maxlength="100" autocomplete="given-name">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="c_nom" class="form-label">{{ __('Nom') }}</label>
+                                <input type="text" id="c_nom" name="nom" value="{{ old('nom') }}" class="form-control @error('nom') is-invalid @enderror" required maxlength="100" autocomplete="family-name">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="c_telephone" class="form-label">{{ __('Numéro WhatsApp') }}</label>
+                                <div class="input-group" dir="ltr">
+                                    <span class="input-group-text"><i class="bi bi-whatsapp text-success me-1"></i>+222</span>
+                                    <input type="tel" id="c_telephone" name="telephone" inputmode="tel" value="{{ old('telephone') }}" class="form-control @error('telephone') is-invalid @enderror" placeholder="36 12 34 56" required autocomplete="tel-national">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="c_email" class="form-label">{{ __('Email') }} <span class="text-muted small">({{ __('facultatif') }})</span></label>
+                                <input type="email" id="c_email" name="email" value="{{ old('email') }}" class="form-control @error('email') is-invalid @enderror" autocomplete="email">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">{{ __('CV (PDF, 2 Mo max)') }}</label>
+                            <label class="dropzone d-block">
+                                <input type="file" name="cv" accept=".pdf" required>
+                                <i class="bi bi-cloud-arrow-up fs-2 text-primary"></i>
+                                <div class="fw-semibold mt-1" data-file-name>{{ __('Glissez votre CV ici ou cliquez pour choisir') }}</div>
+                                <div class="small text-muted">{{ __('Format PDF uniquement') }}</div>
+                            </label>
+                        </div>
+                        <div class="mb-4">
+                            <label for="motivation" class="form-label">{{ __('Lettre de motivation') }}</label>
+                            <textarea name="motivation" id="motivation" class="form-control" rows="6" maxlength="5000" placeholder="{{ __('Présentez-vous et expliquez votre motivation…') }}" required>{{ old('motivation') }}</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-send me-2"></i>{{ __('Envoyer ma candidature') }}</button>
+                        <p class="small text-muted text-center mt-3 mb-0"><i class="bi bi-shield-lock me-1"></i>{{ __('Votre CV n\'est visible que par l\'entreprise qui publie cette offre.') }}</p>
+                    </form>
                 @else
                     <div class="d-flex gap-3 align-items-center text-muted">
                         <i class="bi bi-info-circle fs-4"></i>

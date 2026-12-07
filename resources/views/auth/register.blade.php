@@ -26,22 +26,22 @@
                 <div class="row g-3">
                     <div class="col-sm-6">
                         <label class="form-label" for="nom" data-label-entreprise="{{ __('Nom de l\'entreprise') }}" data-label-defaut="{{ __('Nom') }}">{{ __('Nom') }}</label>
-                        <input type="text" id="nom" name="nom" value="{{ old('nom') }}" class="form-control @error('nom') is-invalid @enderror" required>
+                        <input type="text" id="nom" name="nom" value="{{ old('nom', $pre['nom'] ?? '') }}" class="form-control @error('nom') is-invalid @enderror" required>
                     </div>
                     <div class="col-sm-6">
                         <label class="form-label" for="prenom" data-label-entreprise="{{ __('Personne à contacter') }}" data-label-defaut="{{ __('Prénom') }}">{{ __('Prénom') }}</label>
-                        <input type="text" id="prenom" name="prenom" value="{{ old('prenom') }}" class="form-control @error('prenom') is-invalid @enderror" required>
+                        <input type="text" id="prenom" name="prenom" value="{{ old('prenom', $pre['prenom'] ?? '') }}" class="form-control @error('prenom') is-invalid @enderror" required>
                     </div>
                     <div class="col-sm-6">
                         <label class="form-label" for="email">{{ __('Email') }}</label>
-                        <input type="email" id="email" name="email" value="{{ old('email') }}" class="form-control @error('email') is-invalid @enderror" required>
+                        <input type="email" id="email" name="email" value="{{ old('email', $pre['email'] ?? '') }}" class="form-control @error('email') is-invalid @enderror" required>
                         @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-sm-6">
                         <label class="form-label" for="telephone"><i class="bi bi-whatsapp text-success me-1"></i>WhatsApp <span class="text-muted fw-normal">{{ __('(facultatif)') }}</span></label>
                         <div class="input-group has-validation" dir="ltr">
                             <span class="input-group-text">+222</span>
-                            <input type="tel" id="telephone" name="telephone" inputmode="tel" class="form-control @error('telephone') is-invalid @enderror" value="{{ old('telephone') }}" placeholder="36 12 34 56">
+                            <input type="tel" id="telephone" name="telephone" inputmode="tel" class="form-control @error('telephone') is-invalid @enderror" value="{{ old('telephone', $pre['telephone'] ?? '') }}" placeholder="36 12 34 56">
                             @error('telephone')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                     </div>
@@ -77,6 +77,12 @@
                                 <label class="form-label" for="adresse">{{ __('Ville / adresse') }}</label>
                                 <input type="text" id="adresse" name="adresse" value="{{ old('adresse') }}" class="form-control" list="villes" placeholder="{{ __('Nouakchott') }}">
                                 @include('partials.villes')
+                            </div>
+                            <div class="col-12">
+                                <div class="surface p-3 small text-muted d-flex gap-2">
+                                    <i class="bi bi-shield-check text-primary"></i>
+                                    <span>{{ __('Pour protéger les étudiants contre les fausses offres, chaque compte entreprise est vérifié par l\'administrateur avant de pouvoir publier.') }}</span>
+                                </div>
                             </div>
                         </div>
                     </div>

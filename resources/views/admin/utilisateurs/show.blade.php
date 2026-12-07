@@ -12,12 +12,14 @@
         <h1 class="h3 mb-1">{{ $utilisateur->nom_affiche }}</h1>
         <div class="d-flex flex-wrap gap-2 align-items-center">
             <span class="status bg-soft-{{ $couleurs[$utilisateur->role] ?? 'secondary' }}">{{ ucfirst($utilisateur->role) }}</span>
+            @if ($utilisateur->en_attente_de_validation)<span class="status bg-soft-warning"><i class="bi bi-hourglass-split me-1"></i>En attente de validation</span>@endif
             <span class="chip"><i class="bi bi-envelope"></i>{{ $utilisateur->email }}</span>
             <span class="chip"><i class="bi bi-calendar3"></i>Inscrit le {{ $utilisateur->created_at?->translatedFormat('d M Y') }}</span>
         </div>
     </div>
-    <div class="d-flex gap-2">
-        @if ($utilisateur->role === 'entreprise')
+    <div class="d-flex flex-wrap gap-2">
+        @include('admin.entreprises._validation', ['u' => $utilisateur])
+        @if ($utilisateur->role === 'entreprise' && !$utilisateur->en_attente_de_validation)
             <a href="{{ route('entreprises.show', $utilisateur->id) }}" class="btn btn-ghost" target="_blank"><i class="bi bi-globe2 me-1"></i>Page publique</a>
         @endif
         <a href="{{ route('admin.utilisateur.edit', $utilisateur->id) }}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Modifier</a>

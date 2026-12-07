@@ -7,6 +7,7 @@ use App\Models\Offre;
 use App\Models\Candidature;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
+use App\Notifications\Alerte;
 
 class AdminController extends Controller
 {
@@ -24,8 +25,10 @@ class AdminController extends Controller
     $dernieresOffres = Offre::with('entreprise')->withCount('candidatures')->latest()->take(5)->get();
     // Étudiants ayant au moins une candidature acceptée (stage trouvé)
     $tauxInsertion = Candidature::where('statut', 'valider')->distinct()->count('etudiant_id');
+    $entreprisesEnAttente = Utilisateur::where('role', 'entreprise')->whereNull('valide_at')->oldest()->get();
 
     return view('admin.dashboard', compact(
+        'entreprisesEnAttente',
         'usersCount',
         'offresCount',
         'candidaturesCount',
@@ -43,6 +46,7 @@ class AdminController extends Controller
     {
         $compteurs = Utilisateur::where('role', '!=', 'admin')
             ->selectRaw('role, count(*) as total')->groupBy('role')->pluck('total', 'role');
+        $compteurs['attente'] = Utilisateur::where('role', 'entreprise')->whereNull('valide_at')->count();
 
         $utilisateurs = $this->requeteUtilisateurs($request)->latest()->paginate(20)->withQueryString();
 
@@ -73,6 +77,7 @@ class AdminController extends Controller
     {
         return Utilisateur::where('role', '!=', 'admin')
             ->when($request->filled('role'), fn ($q) => $q->where('role', $request->role))
+            ->when($request->statut === 'attente', fn ($q) => $q->where('role', 'entreprise')->whereNull('valide_at'))
             ->when($request->filled('q'), function ($q) use ($request) {
                 $mot = '%' . $request->q . '%';
                 $q->where(fn ($q) => $q->where('nom', 'like', $mot)->orWhere('prenom', 'like', $mot)->orWhere('email', 'like', $mot));
@@ -176,6 +181,9 @@ class AdminController extends Controller
         $utilisateur->specialite = $validated['specialite'] ?? null;
     }
 
+    // Un compte créé par l'administrateur est validé d'office.
+    $utilisateur->valide_at = now();
+
     if ($validated['role'] === 'entreprise') {
         $utilisateur->domaine_travail = $validated['domaine_travail'] ?? null;
         $utilisateur->adresse = $validated['adresse'] ?? null;
@@ -213,6 +221,39 @@ class AdminController extends Controller
         ]);
 
         return redirect()->route('admin.utilisateurs')->with('success', 'Utilisateur modifié avec succès.');
+    }
+
+    public function validerEntreprise($id)
+    {
+        $entreprise = Utilisateur::where('role', 'entreprise')->findOrFail($id);
+        $entreprise->forceFill(['valide_at' => now()])->save();
+
+        $entreprise->notify(new Alerte(
+            'Compte validé',
+            'Votre compte a été validé : vous pouvez maintenant publier vos offres de stage.',
+            route('entreprise.offres.create'),
+            'patch-check',
+            'success'
+        ));
+
+        return back()->with('success', $entreprise->nom_affiche . ' est validée : elle peut publier ses offres.');
+    }
+
+    public function refuserEntreprise($id)
+    {
+        $entreprise = Utilisateur::where('role', 'entreprise')->whereNull('valide_at')->findOrFail($id);
+        $nom = $entreprise->nom_affiche;
+        $entreprise->delete();
+
+        return redirect()->route('admin.dashboard')->with('success', "Inscription de {$nom} refusée : le compte a été supprimé.");
+    }
+
+    public function suspendreEntreprise($id)
+    {
+        $entreprise = Utilisateur::where('role', 'entreprise')->findOrFail($id);
+        $entreprise->forceFill(['valide_at' => null])->save();
+
+        return back()->with('success', $entreprise->nom_affiche . ' est suspendue : ses offres ne sont plus visibles.');
     }
 
     public function supprimerUtilisateur($id)

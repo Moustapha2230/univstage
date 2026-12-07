@@ -25,9 +25,20 @@ class EntrepriseController extends Controller
         return view('entreprise.offres.index', compact('offres', 'stats'));
     }
 
+    /** Une entreprise pas encore validée par l'administrateur ne peut pas publier. */
+    private function refuserSiEnAttente()
+    {
+        return auth()->user()->en_attente_de_validation
+            ? redirect()->route('entreprise.offres.index')->with('error', __('Votre compte est en attente de validation : vous pourrez publier des offres dès qu\'il sera validé.'))
+            : null;
+    }
+
     // Afficher le formulaire de création d'une offre
     public function create()
     {
+        if ($refus = $this->refuserSiEnAttente()) {
+            return $refus;
+        }
         $specialites = Offre::SPECIALITES;
 
         return view('entreprise.offres.create', compact('specialites'));
@@ -36,6 +47,9 @@ class EntrepriseController extends Controller
     // Enregistrer une nouvelle offre
     public function store(Request $request)
     {
+        if ($refus = $this->refuserSiEnAttente()) {
+            return $refus;
+        }
         $request->validate([
             'titre' => 'required|string',
             'specialite' => 'required|string',
@@ -162,6 +176,10 @@ public function actionCandidature(Request $request, $id)
         $couleur,
         ['nom' => auth()->user()->nom_affiche, 'offre' => $candidature->offre->titre]
     ));
+
+    if ($candidature->sans_compte) {
+        return back()->with('success', __('Statut mis à jour. Ce candidat n\'a pas de compte : prévenez-le par WhatsApp ou par email.'));
+    }
 
     return back()->with('success', __('Statut mis à jour avec succès.'));
 }

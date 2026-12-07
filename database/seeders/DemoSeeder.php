@@ -120,5 +120,9 @@ class DemoSeeder extends Seeder
             route('etudiant.candidatures'), 'calendar-event', 'warning', ['nom' => 'Chinguetti Digital']));
         $etudiant->notify(new Alerte('Candidature acceptée 🎉', 'Félicitations, une entreprise a accepté votre candidature.',
             route('etudiant.candidatures'), 'check-circle', 'success'));
+
+        // Comptes de démonstration actifs d'office (les entreprises n'attendent pas la validation de l'admin).
+        Utilisateur::where(fn ($q) => $q->where('email', 'like', '%@demo.test')->orWhere('email', 'like', '%@demo-entreprise.test'))
+            ->update(['valide_at' => now()]);
     }
 }

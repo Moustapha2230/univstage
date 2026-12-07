@@ -23,6 +23,34 @@
     <a href="{{ route('admin.utilisateur.create') }}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Ajouter un utilisateur</a>
 </div>
 
+@if ($entreprisesEnAttente->isNotEmpty())
+    <div class="surface p-4 mb-4" style="border-color: var(--bs-warning)">
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="icon-box sm bg-soft-warning"><i class="bi bi-hourglass-split"></i></span>
+            <div>
+                <h6 class="fw-bold mb-0">{{ $entreprisesEnAttente->count() }} entreprise{{ $entreprisesEnAttente->count() > 1 ? 's' : '' }} à valider</h6>
+                <div class="small text-muted">Vérifiez chaque entreprise (nom, email, téléphone) avant de l'autoriser à publier des offres.</div>
+            </div>
+        </div>
+        <div class="d-grid gap-2">
+            @foreach ($entreprisesEnAttente as $e)
+                <div class="d-flex flex-column flex-md-row gap-2 align-items-md-center p-3 rounded-3" style="background: var(--us-surface-2)">
+                    <a href="{{ route('admin.utilisateur.voir', $e->id) }}" class="d-flex align-items-center gap-2 text-decoration-none text-body flex-grow-1 min-w-0">
+                        <x-avatar :user="$e" size="sm" />
+                        <div class="min-w-0">
+                            <div class="fw-semibold text-truncate">{{ $e->nom_affiche }}</div>
+                            <div class="small text-muted text-truncate">{{ $e->email }}@if ($e->telephone) · {{ $e->telephone_affiche }}@endif @if ($e->domaine_travail) · {{ $e->domaine_travail }}@endif @if ($e->adresse) · {{ $e->adresse }}@endif · inscrite {{ $e->created_at?->diffForHumans() }}</div>
+                        </div>
+                    </a>
+                    <div class="d-flex gap-2 flex-shrink-0">
+                        @include('admin.entreprises._validation', ['u' => $e, 'petit' => true])
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+@endif
+
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3"><x-stat icone="people" :valeur="$usersCount" libelle="Utilisateurs" /></div>
     <div class="col-6 col-xl-3"><x-stat icone="briefcase" :valeur="$offresCount" libelle="Offres de stage" couleur="info" /></div>

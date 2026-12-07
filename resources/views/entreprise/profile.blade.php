@@ -42,7 +42,9 @@
                 </a>
             @empty
                 <x-empty icone="briefcase" :titre="__('Aucune offre')" :texte="__('Publiez votre première offre de stage.')">
-                    <a href="{{ route('entreprise.offres.create') }}" class="btn btn-soft">{{ __('Publier une offre') }}</a>
+                    @unless ($entreprise->en_attente_de_validation)
+                        <a href="{{ route('entreprise.offres.create') }}" class="btn btn-soft">{{ __('Publier une offre') }}</a>
+                    @endunless
                 </x-empty>
             @endforelse
         </div>

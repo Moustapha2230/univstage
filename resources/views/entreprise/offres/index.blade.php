@@ -4,13 +4,25 @@
 
 @section('content')
 <x-page-header :titre="__('Bonjour, :nom', ['nom' => auth()->user()->nom_affiche])" :sous-titre="__('Gérez vos offres de stage et suivez les candidatures reçues.')" :fil="['Espace entreprise' => null]">
+    @unless (auth()->user()->en_attente_de_validation)
     <x-slot:actions>
         <a href="{{ route('entreprises.show', auth()->id()) }}" class="btn btn-ghost"><i class="bi bi-globe2 me-1"></i>{{ __('Page publique') }}</a>
         <a href="{{ route('entreprise.offres.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>{{ __('Publier une offre') }}</a>
     </x-slot:actions>
+    @endunless
 </x-page-header>
 
 <div class="container">
+    @if (auth()->user()->en_attente_de_validation)
+        <div class="surface p-4 mb-4 d-flex flex-column flex-md-row gap-3 align-items-md-center" style="border-color: var(--bs-warning)">
+            <span class="icon-box bg-soft-warning"><i class="bi bi-hourglass-split"></i></span>
+            <div class="flex-grow-1">
+                <h5 class="mb-1">{{ __('Votre compte est en attente de validation') }}</h5>
+                <p class="text-muted mb-0">{{ __('L\'administrateur d\'UnivStage vérifie chaque entreprise pour protéger les étudiants contre les fausses offres. Dès que votre compte sera validé, vous recevrez une notification et vous pourrez publier vos offres. En attendant, vous pouvez compléter votre profil.') }}</p>
+            </div>
+            <a href="{{ route('entreprise.profil.edit') }}" class="btn btn-soft">{{ __('Compléter mon profil') }}</a>
+        </div>
+    @endif
     <div class="row g-3 mb-4">
         <div class="col-6 col-lg-3"><x-stat icone="briefcase" :valeur="$stats['offres']" :libelle="__('Offres publiées')" /></div>
         <div class="col-6 col-lg-3"><x-stat icone="people" :valeur="$stats['candidatures']" :libelle="__('Candidatures reçues')" couleur="info" /></div>
@@ -27,7 +39,9 @@
 
     @if ($offres->isEmpty())
         <x-empty icone="briefcase" :titre="__('Aucune offre publiée')" :texte="__('Publiez votre première offre de stage pour recevoir des candidatures.')">
-            <a href="{{ route('entreprise.offres.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>{{ __('Publier une offre') }}</a>
+            @unless (auth()->user()->en_attente_de_validation)
+                <a href="{{ route('entreprise.offres.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>{{ __('Publier une offre') }}</a>
+            @endunless
         </x-empty>
     @else
         <div class="surface table-card">

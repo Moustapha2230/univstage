@@ -26,6 +26,7 @@ class CandidatureController extends Controller
             'cv' => ($cvDuProfil ? 'nullable' : 'required') . '|file|mimes:pdf|max:2048',
             'motivation' => 'required|string',
         ]);
+        abort_unless(Offre::visibles()->whereKey($request->offre_id)->exists(), 404);
 
         $dejaPostule = Candidature::where('etudiant_id', Auth::id())
             ->where('offre_id', $request->offre_id)

@@ -52,6 +52,12 @@ class Offre extends Model
         return $this->belongsToMany(Utilisateur::class, 'favoris', 'offre_id', 'etudiant_id');
     }
 
+    /** Offres visibles publiquement : celles des entreprises validées par l'administrateur. */
+    public function scopeVisibles(Builder $query): Builder
+    {
+        return $query->whereHas('entreprise', fn ($e) => $e->whereNotNull('valide_at'));
+    }
+
     /** Durée du stage en mois (arrondie, minimum 1). */
     public function getDureeMoisAttribute(): int
     {

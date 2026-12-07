@@ -44,6 +44,11 @@ Route::middleware(['auth', 'isAdmin'])->prefix('admin')->name('admin.')->group(f
     Route::get('/utilisateur/{id}', [AdminController::class, 'voirUtilisateur'])->whereNumber('id')->name('utilisateur.voir');
     Route::get('/export/utilisateurs', [AdminController::class, 'exportUtilisateurs'])->name('export.utilisateurs');
 
+    // Validation des comptes entreprise
+    Route::post('/entreprises/{id}/valider', [AdminController::class, 'validerEntreprise'])->name('entreprise.valider');
+    Route::post('/entreprises/{id}/refuser', [AdminController::class, 'refuserEntreprise'])->name('entreprise.refuser');
+    Route::post('/entreprises/{id}/suspendre', [AdminController::class, 'suspendreEntreprise'])->name('entreprise.suspendre');
+
     Route::get('/offres', [AdminController::class, 'listeOffres'])->name('offres');
     Route::get('/offres/{id}/edit', [AdminController::class, 'editOffre'])->name('offres.edit');
     Route::put('/offres/{id}', [AdminController::class, 'updateOffre'])->name('offres.update');
@@ -152,6 +157,9 @@ Route::middleware(['auth'])->prefix('fichiers')->name('fichiers.')->group(functi
 // Offres visibles publiquement
 Route::get('/offres', [OffreController::class, 'index'])->name('offres.index');
 Route::get('/offres/{id}', [OffreController::class, 'show'])->name('offres.show');
+// Candidature sans compte (visiteurs non connectés) : 20 envois maximum par adresse IP et par tranche de 10 minutes (les opérateurs mobiles partagent souvent une même IP)
+Route::post('/offres/{id}/postuler', [\App\Http\Controllers\CandidatureInviteeController::class, 'store'])
+    ->middleware(['guest', 'throttle:20,10'])->name('offres.postuler');
 
 // Pages publiques des entreprises
 Route::get('/entreprises', [EntreprisePubliqueController::class, 'index'])->name('entreprises.index');

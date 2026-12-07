@@ -18,6 +18,28 @@ class Utilisateur extends Authenticatable
 
     protected $hidden = ['password'];
 
+    protected $casts = ['valide_at' => 'datetime'];
+
+    /** Une entreprise doit être validée par l'administrateur avant de publier ou d'apparaître sur le site. */
+    public function getEnAttenteDeValidationAttribute(): bool
+    {
+        return $this->role === 'entreprise' && $this->valide_at === null;
+    }
+
+    /** Entreprises visibles publiquement (validées par l'administrateur). */
+    public function scopeEntreprisesValidees($query)
+    {
+        return $query->where('role', 'entreprise')->whereNotNull('valide_at');
+    }
+
+    /** Ramène un numéro mauritanien à 8 chiffres (sans +222, 00222 ni espaces), ou null. */
+    public static function normaliserTelephone($valeur): ?string
+    {
+        $chiffres = preg_replace('/\D/', '', (string) $valeur);
+        $chiffres = preg_replace('/^(00)?222(?=\d{8}$)/', '', $chiffres);
+        return $chiffres !== '' ? $chiffres : null;
+    }
+
     /** Nom affiché : « Prénom Nom » (les vues utilisaient déjà $user->name). */
     public function getNameAttribute(): string
     {
@@ -33,9 +55,7 @@ class Utilisateur extends Authenticatable
     /** Le numéro est toujours enregistré sur 8 chiffres (sans +222, 00222 ni espaces). */
     public function setTelephoneAttribute($valeur): void
     {
-        $chiffres = preg_replace('/\D/', '', (string) $valeur);
-        $chiffres = preg_replace('/^(00)?222(?=\d{8}$)/', '', $chiffres);
-        $this->attributes['telephone'] = $chiffres !== '' ? $chiffres : null;
+        $this->attributes['telephone'] = self::normaliserTelephone($valeur);
     }
 
     /** Numéro au format international sans espaces (ex : 22234123456), ou null. */

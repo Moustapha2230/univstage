@@ -21,9 +21,12 @@
 <div class="d-flex flex-column flex-lg-row gap-3 justify-content-between mb-3">
     <div class="d-flex gap-2 overflow-auto">
         @foreach ($onglets as $cle => $libelle)
-            @php $n = $cle === '' ? $compteurs->sum() : ($compteurs[$cle] ?? 0); @endphp
-            <a href="{{ route('admin.utilisateurs', array_filter(['role' => $cle, 'q' => request('q')])) }}" class="btn btn-sm text-nowrap {{ request('role', '') === $cle ? 'btn-primary' : 'btn-ghost' }}">{{ $libelle }} <span class="opacity-75 ms-1">{{ $n }}</span></a>
+            @php $n = $cle === '' ? ($compteurs['etudiant'] ?? 0) + ($compteurs['entreprise'] ?? 0) : ($compteurs[$cle] ?? 0); @endphp
+            <a href="{{ route('admin.utilisateurs', array_filter(['role' => $cle, 'q' => request('q')])) }}" class="btn btn-sm text-nowrap {{ request('role', '') === $cle && request('statut') !== 'attente' ? 'btn-primary' : 'btn-ghost' }}">{{ $libelle }} <span class="opacity-75 ms-1">{{ $n }}</span></a>
         @endforeach
+        @if ($compteurs['attente'] ?? 0)
+            <a href="{{ route('admin.utilisateurs', ['statut' => 'attente']) }}" class="btn btn-sm text-nowrap {{ request('statut') === 'attente' ? 'btn-warning' : 'btn-ghost' }}"><i class="bi bi-hourglass-split me-1"></i>À valider <span class="opacity-75 ms-1">{{ $compteurs['attente'] }}</span></a>
+        @endif
     </div>
     <form method="GET" class="input-icon" style="min-width: 280px">
         <i class="bi bi-search"></i>
@@ -49,9 +52,13 @@
                             </a>
                         </td>
                         <td class="d-none d-md-table-cell text-muted">{{ $utilisateur->email }}</td>
-                        <td><span class="status bg-soft-{{ $couleurs[$utilisateur->role] ?? 'secondary' }}">{{ ucfirst($utilisateur->role) }}</span></td>
+                        <td>
+                            <span class="status bg-soft-{{ $couleurs[$utilisateur->role] ?? 'secondary' }}">{{ ucfirst($utilisateur->role) }}</span>
+                            @if ($utilisateur->en_attente_de_validation)<span class="status bg-soft-warning ms-1">À valider</span>@endif
+                        </td>
                         <td class="d-none d-lg-table-cell small text-muted">{{ $utilisateur->created_at?->translatedFormat('d M Y') }}</td>
                         <td class="text-end text-nowrap">
+                            @include('admin.entreprises._validation', ['u' => $utilisateur, 'petit' => true])
                             <a href="{{ route('admin.utilisateur.voir', $utilisateur->id) }}" class="btn btn-ghost btn-sm" title="Voir"><i class="bi bi-eye"></i></a>
                             <a href="{{ route('admin.utilisateur.edit', $utilisateur->id) }}" class="btn btn-ghost btn-sm" title="Modifier"><i class="bi bi-pencil"></i></a>
                             <form method="POST" action="{{ route('admin.utilisateur.supprimer', $utilisateur->id) }}" class="d-inline" onsubmit="return confirm('Supprimer définitivement cet utilisateur et toutes ses données ?')">

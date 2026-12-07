@@ -10,14 +10,14 @@ class OffreController extends Controller
 {
     public function index(Request $request)
     {
-        $offres = Offre::with('entreprise')
+        $offres = Offre::visibles()->with('entreprise')
             ->withCount('candidatures')
             ->filtrer($request)
             ->paginate(9)
             ->withQueryString();
 
-        $specialites = Offre::whereNotNull('specialite')->distinct()->orderBy('specialite')->pluck('specialite');
-        $lieux = Offre::select('lieu')->distinct()->orderBy('lieu')->pluck('lieu');
+        $specialites = Offre::visibles()->whereNotNull('specialite')->distinct()->orderBy('specialite')->pluck('specialite');
+        $lieux = Offre::visibles()->select('lieu')->distinct()->orderBy('lieu')->pluck('lieu');
 
         return view('offres.index', compact('offres', 'specialites', 'lieux'));
     }
@@ -25,17 +25,21 @@ class OffreController extends Controller
     public function show($id)
     {
         $offre = Offre::with('entreprise')->withCount('candidatures')->findOrFail($id);
+        // Offre d'une entreprise non validée : visible seulement par l'entreprise elle-même et l'administrateur.
+        abort_if($offre->entreprise?->valide_at === null
+            && auth()->id() !== $offre->entreprise_id && auth()->user()?->role !== 'admin', 404);
 
-        $similaires = Offre::with('entreprise')
+        $similaires = Offre::visibles()->with('entreprise')
             ->where('id', '!=', $offre->id)
             ->where('specialite', $offre->specialite)
             ->latest()
             ->take(3)
             ->get();
 
-        $dejaPostule = auth()->check() && Candidature::where('etudiant_id', auth()->id())
-            ->where('offre_id', $offre->id)
-            ->exists();
+        $dejaPostule = auth()->check()
+            ? Candidature::where('etudiant_id', auth()->id())->where('offre_id', $offre->id)->exists()
+            : Candidature::whereIn('id', CandidatureInviteeController::idsDuNavigateur(request()))
+                ->where('offre_id', $offre->id)->exists();
 
         return view('offres.show', compact('offre', 'similaires', 'dejaPostule'));
     }

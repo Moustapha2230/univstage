@@ -9,10 +9,10 @@ class EntreprisePubliqueController extends Controller
 {
     public function index(Request $request)
     {
-        $domaines = Utilisateur::where('role', 'entreprise')
+        $domaines = Utilisateur::entreprisesValidees()
             ->whereNotNull('domaine_travail')->distinct()->orderBy('domaine_travail')->pluck('domaine_travail');
 
-        $entreprises = Utilisateur::where('role', 'entreprise')
+        $entreprises = Utilisateur::entreprisesValidees()
             ->withCount('offres')
             ->when($request->filled('q'), fn ($q) => $q->where('nom', 'like', '%' . $request->q . '%'))
             ->when($request->filled('domaine'), fn ($q) => $q->where('domaine_travail', $request->domaine))
@@ -26,7 +26,7 @@ class EntreprisePubliqueController extends Controller
 
     public function show($id)
     {
-        $entreprise = Utilisateur::where('role', 'entreprise')->findOrFail($id);
+        $entreprise = Utilisateur::entreprisesValidees()->findOrFail($id);
         $offres = $entreprise->offres()->withCount('candidatures')->latest()->get();
 
         return view('entreprises.show', compact('entreprise', 'offres'));

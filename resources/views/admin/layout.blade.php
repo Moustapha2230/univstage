@@ -18,6 +18,10 @@
         <div class="nav-section">Gestion</div>
         <nav class="nav flex-column">
             <a href="{{ route('admin.utilisateurs') }}" class="nav-link {{ $lien('admin.utilisateur*') }}"><i class="bi bi-people"></i>Utilisateurs</a>
+            @php $aValider = \App\Models\Utilisateur::where('role', 'entreprise')->whereNull('valide_at')->count(); @endphp
+            @if ($aValider)
+                <a href="{{ route('admin.utilisateurs', ['statut' => 'attente']) }}" class="nav-link {{ request('statut') === 'attente' ? 'active' : '' }}"><i class="bi bi-hourglass-split"></i>À valider <span class="badge rounded-pill text-bg-warning ms-auto">{{ $aValider }}</span></a>
+            @endif
             <a href="{{ route('admin.offres') }}" class="nav-link {{ $lien('admin.offres') }}"><i class="bi bi-briefcase"></i>Offres de stage</a>
             <a href="{{ route('entreprises.index') }}" class="nav-link"><i class="bi bi-buildings"></i>Entreprises</a>
         </nav>
